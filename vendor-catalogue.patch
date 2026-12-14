@@ -1,0 +1,1930 @@
+From 14f6b3eb0d94f69023f04957507dd49359a93e77 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 8 Dec 2026 12:39:35 +0000
+Subject: [PATCH] Vendor catalogue: products, options, stock, photos, review
+ queue, marketplace switch
+
+- /vendor/products: create/edit/delete, options (variants) and stock, photos, show/hide, submit for review
+- Price and stock changes are free; changing what shoppers read on an approved product sends it back to review and takes it off sale
+- /admin/vendor-products: review queue, approve, reject (also takes down an approved product); main admin only
+- /admin/marketplace: master switch (stored in settings). Vendor products are visible to shoppers only when the product is approved, the shop is approved and the marketplace is on; the store's own (legacy vendor) products are exempt
+- Shopper catalogue, saved items and checkout availability use the same rule (common/sellable.ts)
+- Admin 'on website' switch refuses a vendor product that isn't approved
+- test/vendor-catalogue.e2e.sh (126 checks); CI sets test-only limits for vendor sign-ups
+- prettier --write on the earlier vendor files (CI runs format:check)
+---
+ .github/workflows/ci.yml                      |   3 +
+ apps/api/package.json                         |   2 +-
+ apps/api/src/account/account.service.ts       |   3 +-
+ .../src/admin/admin-catalogue.controller.ts   |   8 +
+ .../admin/admin-vendor-products.controller.ts |  84 +++
+ .../api/src/admin/admin-vendors.controller.ts |  69 +-
+ apps/api/src/admin/admin.module.ts            |   3 +
+ apps/api/src/catalog/catalog.service.ts       |   9 +-
+ apps/api/src/checkout/checkout.service.ts     |  22 +-
+ apps/api/src/common/sellable.ts               |  35 +
+ apps/api/src/db/schema.ts                     |  14 +-
+ apps/api/src/payments/paystack.client.ts      |   8 +-
+ apps/api/src/vendor/marketplace.service.ts    |  40 ++
+ .../vendor/vendor-onboarding.controller.ts    |  61 +-
+ .../src/vendor/vendor-products.controller.ts  | 184 ++++++
+ .../api/src/vendor/vendor-products.service.ts | 615 ++++++++++++++++++
+ apps/api/src/vendor/vendor.module.ts          |   9 +-
+ apps/api/src/vendor/vendor.service.ts         |  28 +-
+ apps/api/test/fake-paystack.mjs               |  28 +-
+ apps/api/test/vendor-catalogue.e2e.sh         | 236 +++++++
+ 20 files changed, 1413 insertions(+), 48 deletions(-)
+ create mode 100644 apps/api/src/admin/admin-vendor-products.controller.ts
+ create mode 100644 apps/api/src/common/sellable.ts
+ create mode 100644 apps/api/src/vendor/marketplace.service.ts
+ create mode 100644 apps/api/src/vendor/vendor-products.controller.ts
+ create mode 100644 apps/api/src/vendor/vendor-products.service.ts
+ create mode 100755 apps/api/test/vendor-catalogue.e2e.sh
+
+diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml
+index b1f81b4..a767a2e 100644
+--- a/.github/workflows/ci.yml
++++ b/.github/workflows/ci.yml
+@@ -47,6 +47,9 @@ jobs:
+         env:
+           PAYSTACK_SECRET_KEY: sk_test_fake
+           PAYSTACK_BASE_URL: http://localhost:4010
++          # The vendor tests create several shops and bank checks from one address; production limits are lower.
++          VENDOR_APPLY_LIMIT: "1000"
++          VENDOR_BANK_IP_LIMIT: "1000"
+         run: |
+           node apps/api/test/fake-paystack.mjs &
+           node apps/api/dist/main.js > /tmp/api.log 2>&1 &
+diff --git a/apps/api/package.json b/apps/api/package.json
+index 5d9b4cd..5f3e592 100644
+--- a/apps/api/package.json
++++ b/apps/api/package.json
+@@ -12,7 +12,7 @@
+     "db:migrate": "tsx scripts/migrate.ts",
+     "db:seed": "tsx scripts/seed.ts",
+     "db:studio": "drizzle-kit studio",
+-    "test:e2e": "bash test/api.e2e.sh && bash test/payments.e2e.sh && bash test/screens.e2e.sh && bash test/admin.e2e.sh && bash test/rider.e2e.sh && bash test/vendor.e2e.sh",
++    "test:e2e": "bash test/api.e2e.sh && bash test/payments.e2e.sh && bash test/screens.e2e.sh && bash test/admin.e2e.sh && bash test/rider.e2e.sh && bash test/vendor.e2e.sh && bash test/vendor-catalogue.e2e.sh",
+     "paystack:fake": "node test/fake-paystack.mjs"
+   },
+   "dependencies": {
+diff --git a/apps/api/src/account/account.service.ts b/apps/api/src/account/account.service.ts
+index 470dd68..0503a5e 100644
+--- a/apps/api/src/account/account.service.ts
++++ b/apps/api/src/account/account.service.ts
+@@ -10,6 +10,7 @@ import {
+ import { InjectDb } from "../db/database.module";
+ import type { Database } from "../db/client";
+ import { addresses, orders, products, savedCards, savedItems, users } from "../db/schema";
++import { sellableProduct } from "../common/sellable";
+ import { CatalogService } from "../catalog/catalog.service";
+ import { hashPassword, verifyPassword } from "../auth/crypto";
+ import { checkPassword } from "../auth/auth.service";
+@@ -57,7 +58,7 @@ export class AccountService {
+       .select({ count: sql<number>`count(*)::int` })
+       .from(savedItems)
+       .innerJoin(products, eq(products.id, savedItems.productId))
+-      .where(and(eq(savedItems.userId, user.id), eq(products.isActive, true)));
++      .where(and(eq(savedItems.userId, user.id), sellableProduct));
+     const [addressCount] = await this.db
+       .select({ count: sql<number>`count(*)::int` })
+       .from(addresses)
+diff --git a/apps/api/src/admin/admin-catalogue.controller.ts b/apps/api/src/admin/admin-catalogue.controller.ts
+index 46f15b3..ef93d3e 100644
+--- a/apps/api/src/admin/admin-catalogue.controller.ts
++++ b/apps/api/src/admin/admin-catalogue.controller.ts
+@@ -39,6 +39,7 @@ import {
+   products,
+   stockSyncRuns,
+   users,
++  vendors,
+ } from "../db/schema";
+ import { ZodPipe } from "../common/validation";
+ import { assetUrl } from "../common/assets";
+@@ -336,6 +337,13 @@ export class AdminCatalogueController {
+     if (!staff.isMain && restricted.some((key) => body[key] !== undefined)) {
+       throw new BadRequestException("Only the main admin can change selling options and categories.");
+     }
++    // A vendor's product can only go on the website once staff approved it and its shop is approved.
++    if (body.onWebsite === true && p.vendorId) {
++      const [vendor] = await this.db.select({ status: vendors.status }).from(vendors).where(eq(vendors.id, p.vendorId));
++      if (p.moderationStatus !== "approved" || vendor?.status !== "approved") {
++        throw new ConflictException("This product can only go on the website once it and its shop are approved.");
++      }
++    }
+     await this.db.transaction(async (tx) => {
+       const set: Partial<typeof products.$inferInsert> = { lastEditedBy: staff.user.id };
+       if (body.name !== undefined) set.name = body.name;
+diff --git a/apps/api/src/admin/admin-vendor-products.controller.ts b/apps/api/src/admin/admin-vendor-products.controller.ts
+new file mode 100644
+index 0000000..50f78d2
+--- /dev/null
++++ b/apps/api/src/admin/admin-vendor-products.controller.ts
+@@ -0,0 +1,84 @@
++import { Body, Controller, Get, HttpCode, Param, ParseUUIDPipe, Post, Put, Query, UseGuards } from "@nestjs/common";
++import { z } from "zod";
++import { ZodPipe } from "../common/validation";
++import { MessagingService } from "../messaging/messaging.service";
++import { MarketplaceService } from "../vendor/marketplace.service";
++import { VendorProductsService, listQuery } from "../vendor/vendor-products.service";
++import { VendorService } from "../vendor/vendor.service";
++import { MainAdminGuard, Staff, StaffGuard, type StaffContext } from "./staff";
++
++const reasonBody = z.object({
++  reason: z.string().trim().min(5, "Tell the vendor what to fix (at least 5 characters).").max(255),
++});
++const switchBody = z.object({ live: z.boolean() });
++
++/** Reviewing vendors' products. Main admin only: it decides what shoppers can buy. */
++@Controller("admin/vendor-products")
++@UseGuards(StaffGuard, MainAdminGuard)
++export class AdminVendorProductsController {
++  constructor(
++    private readonly products: VendorProductsService,
++    private readonly vendors: VendorService,
++    private readonly messaging: MessagingService,
++  ) {}
++
++  /** The review queue (ask for status=pending_review: oldest first). */
++  @Get()
++  list(@Query(new ZodPipe(listQuery)) query: z.infer<typeof listQuery>) {
++    return this.products.list(query);
++  }
++
++  @Get(":id")
++  detail(@Param("id", ParseUUIDPipe) id: string) {
++    return this.products.detail(id);
++  }
++
++  @Post(":id/approve")
++  @HttpCode(200)
++  async approve(@Staff() staff: StaffContext, @Param("id", ParseUUIDPipe) id: string) {
++    const before = await this.products.detail(id);
++    await this.products.approve(staff.user.id, id);
++    await this.tell(before.vendor?.id, "Your product is approved", `“${before.name}” has been approved.`);
++    return this.products.detail(id);
++  }
++
++  @Post(":id/reject")
++  @HttpCode(200)
++  async reject(
++    @Staff() staff: StaffContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @Body(new ZodPipe(reasonBody)) body: z.infer<typeof reasonBody>,
++  ) {
++    const before = await this.products.detail(id);
++    await this.products.reject(staff.user.id, id, body.reason);
++    await this.tell(
++      before.vendor?.id,
++      "Your product needs changes",
++      `“${before.name}” wasn't approved: ${body.reason}. Fix it in the vendor portal and submit it again.`,
++    );
++    return this.products.detail(id);
++  }
++
++  private async tell(vendorId: string | undefined, subject: string, text: string): Promise<void> {
++    if (!vendorId) return;
++    const owner = await this.vendors.ownerOf(vendorId);
++    if (owner?.email) await this.messaging.email({ to: owner.email, subject, text }).catch(() => undefined);
++  }
++}
++
++/** The master switch: until it is on, approved vendor products stay hidden from shoppers. */
++@Controller("admin/marketplace")
++@UseGuards(StaffGuard, MainAdminGuard)
++export class AdminMarketplaceController {
++  constructor(private readonly marketplace: MarketplaceService) {}
++
++  @Get()
++  async get() {
++    return { live: await this.marketplace.isLive() };
++  }
++
++  @Put()
++  async set(@Staff() staff: StaffContext, @Body(new ZodPipe(switchBody)) body: z.infer<typeof switchBody>) {
++    return { live: await this.marketplace.setLive(body.live, staff.user.id) };
++  }
++}
+diff --git a/apps/api/src/admin/admin-vendors.controller.ts b/apps/api/src/admin/admin-vendors.controller.ts
+index c334a28..c0ba1cd 100644
+--- a/apps/api/src/admin/admin-vendors.controller.ts
++++ b/apps/api/src/admin/admin-vendors.controller.ts
+@@ -34,7 +34,9 @@ const reviewBody = z.object({
+   status: z.enum(["accepted", "rejected"]),
+   note: z.string().trim().max(255).optional(),
+ });
+-const reasonBody = z.object({ reason: z.string().trim().min(5, "Give the vendor a reason (at least 5 characters).").max(255) });
++const reasonBody = z.object({
++  reason: z.string().trim().min(5, "Give the vendor a reason (at least 5 characters).").max(255),
++});
+ 
+ /**
+  * Vendor applications and shops, for the main admin only. Approving a vendor lets them sell and
+@@ -59,7 +61,9 @@ export class AdminVendorsController {
+       .where(
+         and(
+           query.status ? eq(vendors.status, query.status) : undefined,
+-          search ? or(ilike(vendors.name, search), ilike(vendors.legalName, search), ilike(vendors.email, search)) : undefined,
++          search
++            ? or(ilike(vendors.name, search), ilike(vendors.legalName, search), ilike(vendors.email, search))
++            : undefined,
+         ),
+       )
+       .orderBy(desc(vendors.createdAt))
+@@ -87,7 +91,9 @@ export class AdminVendorsController {
+     items.sort((a, b) => {
+       const waiting = Number(b.status === "under_review") - Number(a.status === "under_review");
+       if (waiting) return waiting;
+-      return a.status === "under_review" ? a.createdAt.getTime() - b.createdAt.getTime() : b.createdAt.getTime() - a.createdAt.getTime();
++      return a.status === "under_review"
++        ? a.createdAt.getTime() - b.createdAt.getTime()
++        : b.createdAt.getTime() - a.createdAt.getTime();
+     });
+     return { items };
+   }
+@@ -162,40 +168,67 @@ export class AdminVendorsController {
+       .where(and(eq(vendors.id, id), eq(vendors.status, "under_review")))
+       .returning();
+     if (!updated) throw new ConflictException("The application isn't under review.");
+-    await this.tell(id, "Your shop is approved", "Good news: your shop has been approved. Sign in to the vendor portal to get started.");
++    await this.tell(
++      id,
++      "Your shop is approved",
++      "Good news: your shop has been approved. Sign in to the vendor portal to get started.",
++    );
+     return { vendor: this.vendorService.vendorDto(updated) };
+   }
+ 
+   @Post(":id/reject")
+   @HttpCode(200)
+-  async reject(@Param("id", ParseUUIDPipe) id: string, @Body(new ZodPipe(reasonBody)) body: z.infer<typeof reasonBody>) {
++  async reject(
++    @Param("id", ParseUUIDPipe) id: string,
++    @Body(new ZodPipe(reasonBody)) body: z.infer<typeof reasonBody>,
++  ) {
+     const [updated] = await this.db
+       .update(vendors)
+       .set({ status: "rejected", statusReason: body.reason })
+       .where(and(eq(vendors.id, id), eq(vendors.status, "under_review")))
+       .returning();
+     if (!updated) throw new ConflictException("Only an application under review can be rejected.");
+-    await this.tell(id, "About your shop application", `We couldn't approve your application yet: ${body.reason}. You can fix this in the vendor portal and submit again.`);
++    await this.tell(
++      id,
++      "About your shop application",
++      `We couldn't approve your application yet: ${body.reason}. You can fix this in the vendor portal and submit again.`,
++    );
+     return { vendor: this.vendorService.vendorDto(updated) };
+   }
+ 
+   /** Stops a shop at once: signed-in vendor sessions end, and the portal becomes read-only. */
+   @Post(":id/suspend")
+   @HttpCode(200)
+-  async suspend(@Param("id", ParseUUIDPipe) id: string, @Body(new ZodPipe(reasonBody)) body: z.infer<typeof reasonBody>) {
++  async suspend(
++    @Param("id", ParseUUIDPipe) id: string,
++    @Body(new ZodPipe(reasonBody)) body: z.infer<typeof reasonBody>,
++  ) {
+     const [updated] = await this.db
+       .update(vendors)
+       .set({ status: "suspended", statusReason: body.reason })
+       .where(and(eq(vendors.id, id), eq(vendors.status, "approved")))
+       .returning();
+     if (!updated) throw new ConflictException("Only an approved shop can be suspended.");
+-    const members = await this.db.select({ userId: vendorMembers.userId }).from(vendorMembers).where(eq(vendorMembers.vendorId, id));
++    const members = await this.db
++      .select({ userId: vendorMembers.userId })
++      .from(vendorMembers)
++      .where(eq(vendorMembers.vendorId, id));
+     if (members.length) {
+-      await this.db
+-        .delete(sessionRows)
+-        .where(and(eq(sessionRows.kind, "vendor"), inArray(sessionRows.userId, members.map((member) => member.userId))));
++      await this.db.delete(sessionRows).where(
++        and(
++          eq(sessionRows.kind, "vendor"),
++          inArray(
++            sessionRows.userId,
++            members.map((member) => member.userId),
++          ),
++        ),
++      );
+     }
+-    await this.tell(id, "Your shop has been suspended", `Your shop is suspended: ${body.reason}. Contact support to find out what to do next.`);
++    await this.tell(
++      id,
++      "Your shop has been suspended",
++      `Your shop is suspended: ${body.reason}. Contact support to find out what to do next.`,
++    );
+     return { vendor: this.vendorService.vendorDto(updated) };
+   }
+ 
+@@ -208,7 +241,11 @@ export class AdminVendorsController {
+       .where(and(eq(vendors.id, id), eq(vendors.status, "suspended")))
+       .returning();
+     if (!updated) throw new ConflictException("Only a suspended shop can be reinstated.");
+-    await this.tell(id, "Your shop is active again", "Your shop has been reinstated. You can sign in to the vendor portal again.");
++    await this.tell(
++      id,
++      "Your shop is active again",
++      "Your shop has been reinstated. You can sign in to the vendor portal again.",
++    );
+     return { vendor: this.vendorService.vendorDto(updated) };
+   }
+ 
+@@ -227,7 +264,11 @@ export class AdminVendorsController {
+       await tx.update(vendorBankAccounts).set({ isDefault: false }).where(eq(vendorBankAccounts.vendorId, id));
+       await tx.update(vendorBankAccounts).set({ isDefault: true }).where(eq(vendorBankAccounts.id, bankId));
+     });
+-    await this.tell(id, "Payout account changed", `Payouts now go to your ${bank.bankName} account ending ${bank.accountLast4}. If you didn't ask for this, contact support right away.`);
++    await this.tell(
++      id,
++      "Payout account changed",
++      `Payouts now go to your ${bank.bankName} account ending ${bank.accountLast4}. If you didn't ask for this, contact support right away.`,
++    );
+     return { bankAccount: this.vendorService.bankDto({ ...bank, isDefault: true }) };
+   }
+ 
+diff --git a/apps/api/src/admin/admin.module.ts b/apps/api/src/admin/admin.module.ts
+index 674dbcb..723a707 100644
+--- a/apps/api/src/admin/admin.module.ts
++++ b/apps/api/src/admin/admin.module.ts
+@@ -14,6 +14,7 @@ import { AdminPromotionsController } from "./admin-promotions.controller";
+ import { AdminCustomersController } from "./admin-customers.controller";
+ import { AdminReportsController } from "./admin-reports.controller";
+ import { AdminVendorsController } from "./admin-vendors.controller";
++import { AdminMarketplaceController, AdminVendorProductsController } from "./admin-vendor-products.controller";
+ import { AdminSettingsController } from "./admin-settings.controller";
+ import { StockSyncService } from "./stock-sync.service";
+ import { MainAdminGuard, StaffGuard } from "./staff";
+@@ -33,6 +34,8 @@ import { MainAdminGuard, StaffGuard } from "./staff";
+     AdminReportsController,
+     AdminSettingsController,
+     AdminVendorsController,
++    AdminVendorProductsController,
++    AdminMarketplaceController,
+   ],
+   providers: [StaffDirectory, AdminDashboardService, AdminOrdersService, StockSyncService, StaffGuard, MainAdminGuard],
+   exports: [AdminOrdersService],
+diff --git a/apps/api/src/catalog/catalog.service.ts b/apps/api/src/catalog/catalog.service.ts
+index 9af96b6..f2eb82a 100644
+--- a/apps/api/src/catalog/catalog.service.ts
++++ b/apps/api/src/catalog/catalog.service.ts
+@@ -32,6 +32,7 @@ import {
+   promotions,
+   searchLogs,
+ } from "../db/schema";
++import { sellableProduct } from "../common/sellable";
+ import { assetUrl } from "../common/assets";
+ 
+ export interface ProductQuery {
+@@ -57,7 +58,7 @@ const FOOD_CATEGORIES = new Set(["fresh-food", "meat-and-fish", "drinks", "snack
+ /** Loads products with their category chain, active variants and stock at one branch. */
+ function loadProducts(db: DbOrTx, branchId: string, where?: SQL) {
+   return db.query.products.findMany({
+-    where: and(eq(products.isActive, true), where),
++    where: and(sellableProduct, where),
+     orderBy: [desc(products.popularity), asc(products.name)],
+     with: {
+       category: { with: { parent: { with: { parent: true } } } },
+@@ -193,7 +194,7 @@ export class CatalogService {
+           .from(products)
+           .where(
+             and(
+-              eq(products.isActive, true),
++              sellableProduct,
+               inArray(
+                 products.categoryId,
+                 leaves.map((leaf) => leaf.id),
+@@ -495,7 +496,7 @@ export class CatalogService {
+     const featured = await this.db
+       .select({ id: products.id, rank: products.dealRank })
+       .from(products)
+-      .where(and(eq(products.isActive, true), isNotNull(products.dealRank)))
++      .where(and(sellableProduct, isNotNull(products.dealRank)))
+       .orderBy(asc(products.dealRank));
+     const rank = new Map(featured.map((row, index) => [row.id, index]));
+     const deals = {
+@@ -514,7 +515,7 @@ export class CatalogService {
+     const picked = await this.db
+       .select({ id: products.id })
+       .from(products)
+-      .where(and(eq(products.isActive, true), isNotNull(products.popularRank)))
++      .where(and(sellableProduct, isNotNull(products.popularRank)))
+       .orderBy(asc(products.popularRank));
+     const pickRank = new Map(picked.map((row, index) => [row.id, index]));
+     const popular = {
+diff --git a/apps/api/src/checkout/checkout.service.ts b/apps/api/src/checkout/checkout.service.ts
+index 530b611..3a8a0c4 100644
+--- a/apps/api/src/checkout/checkout.service.ts
++++ b/apps/api/src/checkout/checkout.service.ts
+@@ -29,6 +29,7 @@ import {
+   promotions,
+   users,
+ } from "../db/schema";
++import { sellingVendorIds } from "../common/sellable";
+ import { CatalogService } from "../catalog/catalog.service";
+ import { PaymentsService } from "../payments/payments.service";
+ import { assetUrl } from "../common/assets";
+@@ -227,13 +228,24 @@ export class CheckoutService {
+       where: inArray(productVariants.id, variantIds),
+       with: {
+         product: {
+-          columns: { name: true, imageUrl: true, isActive: true, allowPayOnDelivery: true },
++          columns: {
++            name: true,
++            imageUrl: true,
++            isActive: true,
++            allowPayOnDelivery: true,
++            vendorId: true,
++            moderationStatus: true,
++          },
+           with: { category: { columns: { slug: true } } },
+         },
+         inventory: { where: eq(inventory.branchId, branch.id), columns: { quantityAvailable: true } },
+       },
+     });
+     const byId = new Map(variants.map((variant) => [variant.id, variant]));
++    const liveVendors = await sellingVendorIds(
++      db,
++      variants.map((variant) => variant.product.vendorId),
++    );
+ 
+     const lines = input.lines.map((line) => {
+       const variant = byId.get(line.variantId);
+@@ -248,7 +260,13 @@ export class CheckoutService {
+         quantity: line.quantity,
+         unitPrice,
+         lineTotal: unitPrice * line.quantity,
+-        available: variant.isActive && variant.product.isActive && stock >= line.quantity,
++        // A vendor's product is only for sale while the product is approved and the shop is approved.
++        available:
++          variant.isActive &&
++          variant.product.isActive &&
++          (!variant.product.vendorId ||
++            (variant.product.moderationStatus === "approved" && liveVendors.has(variant.product.vendorId))) &&
++          stock >= line.quantity,
+         categorySlug: variant.product.category.slug,
+         payOnDelivery: variant.product.allowPayOnDelivery,
+       };
+diff --git a/apps/api/src/common/sellable.ts b/apps/api/src/common/sellable.ts
+new file mode 100644
+index 0000000..0514995
+--- /dev/null
++++ b/apps/api/src/common/sellable.ts
+@@ -0,0 +1,35 @@
++import { and, eq, inArray, sql, type SQL } from "drizzle-orm";
++import type { DbOrTx } from "../db/client";
++import { products, settings, vendors } from "../db/schema";
++
++/**
++ * The store's own products: the migration gave pre-marketplace products to this vendor.
++ * They are sold exactly as before and are not held back by the marketplace switch.
++ */
++export const HOUSE_VENDOR_SLUG = "legacy-catalogue";
++
++const marketplaceLive: SQL = sql`EXISTS (SELECT 1 FROM settings st WHERE st.key = 'marketplace' AND st.value ->> 'live' = 'true')`;
++
++/**
++ * What shoppers may see and buy: a product with no vendor only needs to be switched on. A vendor's
++ * product ALSO needs staff approval, an approved shop, and the marketplace switched on (the house
++ * vendor is exempt from the switch). Suspending a shop hides its products at once; reinstating
++ * restores them. Nothing is deleted or rewritten to make that happen.
++ */
++export const vendorProductLive: SQL = sql`(${products.vendorId} IS NULL OR (${products.moderationStatus} = 'approved' AND EXISTS (SELECT 1 FROM vendors v WHERE v.id = ${products.vendorId} AND v.status = 'approved' AND (v.slug = ${HOUSE_VENDOR_SLUG} OR ${marketplaceLive}))))`;
++
++/** Switched on AND allowed by the marketplace rules. */
++export const sellableProduct: SQL = and(eq(products.isActive, true), vendorProductLive)!;
++
++/** For code that already has product rows: which of these vendors' products may be sold right now? */
++export async function sellingVendorIds(db: DbOrTx, vendorIds: (string | null)[]): Promise<Set<string>> {
++  const ids = [...new Set(vendorIds.filter((id): id is string => Boolean(id)))];
++  if (!ids.length) return new Set();
++  const [live] = await db.select({ value: settings.value }).from(settings).where(eq(settings.key, "marketplace"));
++  const marketplaceOn = (live?.value as { live?: boolean } | undefined)?.live === true;
++  const rows = await db
++    .select({ id: vendors.id, slug: vendors.slug })
++    .from(vendors)
++    .where(and(inArray(vendors.id, ids), eq(vendors.status, "approved")));
++  return new Set(rows.filter((row) => marketplaceOn || row.slug === HOUSE_VENDOR_SLUG).map((row) => row.id));
++}
+diff --git a/apps/api/src/db/schema.ts b/apps/api/src/db/schema.ts
+index 4fa1ce9..efa6c15 100644
+--- a/apps/api/src/db/schema.ts
++++ b/apps/api/src/db/schema.ts
+@@ -588,7 +588,9 @@ export const deliveries = pgTable("deliveries", {
+     .notNull()
+     .unique()
+     .references(() => orders.id, { onDelete: "cascade" }),
+-  subOrderId: uuid("sub_order_id").unique().references(() => subOrders.id, { onDelete: "cascade" }), // MARKETPLACE: one delivery per sub-order
++  subOrderId: uuid("sub_order_id")
++    .unique()
++    .references(() => subOrders.id, { onDelete: "cascade" }), // MARKETPLACE: one delivery per sub-order
+   riderId: uuid("rider_id").references(() => riders.id),
+   status: deliveryStatusEnum("status").notNull().default("unassigned"),
+   assignedAt: timestamp("assigned_at", { withTimezone: true }),
+@@ -759,7 +761,10 @@ export const vendorMembers = pgTable(
+     role: vendorMemberRoleEnum("role").notNull().default("staff"),
+     createdAt: createdAt(),
+   },
+-  (t) => [unique("vendor_members_vendor_user_key").on(t.vendorId, t.userId), index("vendor_members_user_idx").on(t.userId)],
++  (t) => [
++    unique("vendor_members_vendor_user_key").on(t.vendorId, t.userId),
++    index("vendor_members_user_idx").on(t.userId),
++  ],
+ );
+ 
+ export const vendorDocumentKindEnum = pgEnum("vendor_document_kind", [
+@@ -991,7 +996,10 @@ export const payouts = pgTable(
+     paidAt: timestamp("paid_at", { withTimezone: true }),
+     createdAt: createdAt(),
+   },
+-  (t) => [index("payouts_vendor_status_idx").on(t.vendorId, t.status), check("payouts_amount_check", sql`${t.amount} > 0`)],
++  (t) => [
++    index("payouts_vendor_status_idx").on(t.vendorId, t.status),
++    check("payouts_amount_check", sql`${t.amount} > 0`),
++  ],
+ );
+ 
+ // ========== RETURNS ==========
+diff --git a/apps/api/src/payments/paystack.client.ts b/apps/api/src/payments/paystack.client.ts
+index 1c0fd0d..84af902 100644
+--- a/apps/api/src/payments/paystack.client.ts
++++ b/apps/api/src/payments/paystack.client.ts
+@@ -127,7 +127,13 @@ export class PaystackClient {
+     const data = await this.request<{ recipient_code: string; details?: { bank_name?: string | null } }>(
+       "POST",
+       "/transferrecipient",
+-      { type: "nuban", name: input.name, account_number: input.accountNumber, bank_code: input.bankCode, currency: "NGN" },
++      {
++        type: "nuban",
++        name: input.name,
++        account_number: input.accountNumber,
++        bank_code: input.bankCode,
++        currency: "NGN",
++      },
+     );
+     return { recipientCode: data.recipient_code, bankName: data.details?.bank_name ?? null };
+   }
+diff --git a/apps/api/src/vendor/marketplace.service.ts b/apps/api/src/vendor/marketplace.service.ts
+new file mode 100644
+index 0000000..c6e74fe
+--- /dev/null
++++ b/apps/api/src/vendor/marketplace.service.ts
+@@ -0,0 +1,40 @@
++import { Injectable } from "@nestjs/common";
++import { eq } from "drizzle-orm";
++import { InjectDb } from "../db/database.module";
++import type { Database } from "../db/client";
++import { settings } from "../db/schema";
++
++const KEY = "marketplace";
++const CACHE_MS = 5_000;
++
++/**
++ * The marketplace's master switch. While it is OFF, approved vendor products stay hidden from
++ * shoppers (the store can prepare vendors and products first); the main admin turns it ON
++ * when checkout can sell them. Stored in settings, so opening the marketplace needs no deploy.
++ */
++@Injectable()
++export class MarketplaceService {
++  private cache: { live: boolean; at: number } | null = null;
++
++  constructor(@InjectDb() private readonly db: Database) {}
++
++  async isLive(): Promise<boolean> {
++    if (this.cache && Date.now() - this.cache.at < CACHE_MS) return this.cache.live;
++    const [row] = await this.db.select().from(settings).where(eq(settings.key, KEY));
++    const live = (row?.value as { live?: boolean } | undefined)?.live === true;
++    this.cache = { live, at: Date.now() };
++    return live;
++  }
++
++  async setLive(live: boolean, actorId: string): Promise<boolean> {
++    await this.db
++      .insert(settings)
++      .values({ key: KEY, value: { live }, updatedBy: actorId })
++      .onConflictDoUpdate({
++        target: settings.key,
++        set: { value: { live }, updatedBy: actorId, updatedAt: new Date() },
++      });
++    this.cache = null;
++    return live;
++  }
++}
+diff --git a/apps/api/src/vendor/vendor-onboarding.controller.ts b/apps/api/src/vendor/vendor-onboarding.controller.ts
+index b09f559..33d9ae2 100644
+--- a/apps/api/src/vendor/vendor-onboarding.controller.ts
++++ b/apps/api/src/vendor/vendor-onboarding.controller.ts
+@@ -55,8 +55,14 @@ const profileSchema = z.object({
+ });
+ const documentKindSchema = z.enum(["cac_certificate", "director_id", "proof_of_address", "other"]);
+ const bankSchema = z.object({
+-  bankCode: z.string().trim().regex(/^\d{3,6}$/, "Choose your bank."),
+-  accountNumber: z.string().trim().regex(/^\d{10}$/, "Enter the 10-digit account number."),
++  bankCode: z
++    .string()
++    .trim()
++    .regex(/^\d{3,6}$/, "Choose your bank."),
++  accountNumber: z
++    .string()
++    .trim()
++    .regex(/^\d{10}$/, "Enter the 10-digit account number."),
+ });
+ 
+ /** Everything a vendor does to get approved. All queries are scoped to the caller's own vendor. */
+@@ -78,7 +84,10 @@ export class VendorOnboardingController {
+   // ---------- shop profile ----------
+ 
+   @Patch("profile")
+-  async profile(@Vendor() vendor: VendorContext, @Body(new ZodPipe(profileSchema)) body: z.infer<typeof profileSchema>) {
++  async profile(
++    @Vendor() vendor: VendorContext,
++    @Body(new ZodPipe(profileSchema)) body: z.infer<typeof profileSchema>,
++  ) {
+     assertEditable(vendor.vendorStatus);
+     const { phone: rawPhone, ...rest } = body;
+     const changes: Partial<typeof vendors.$inferInsert> = { ...rest };
+@@ -122,10 +131,19 @@ export class VendorOnboardingController {
+     const existing = await this.vendors.documents(vendor.vendorId);
+     if (existing.length >= MAX_DOCUMENTS) throw new BadRequestException("You've reached the limit of 10 documents.");
+     const key = await saveDocument(file, `vendor-${vendor.vendorId}`);
+-    const replaced = kind.data === "other" ? [] : existing.filter((doc) => doc.kind === kind.data && doc.status !== "accepted");
++    const replaced =
++      kind.data === "other" ? [] : existing.filter((doc) => doc.kind === kind.data && doc.status !== "accepted");
+     await this.db.transaction(async (tx) => {
+       if (replaced.length)
+-        await tx.delete(vendorDocuments).where(and(eq(vendorDocuments.vendorId, vendor.vendorId), inArray(vendorDocuments.id, replaced.map((doc) => doc.id))));
++        await tx.delete(vendorDocuments).where(
++          and(
++            eq(vendorDocuments.vendorId, vendor.vendorId),
++            inArray(
++              vendorDocuments.id,
++              replaced.map((doc) => doc.id),
++            ),
++          ),
++        );
+       await tx.insert(vendorDocuments).values({ vendorId: vendor.vendorId, kind: kind.data, url: `private:${key}` });
+     });
+     for (const doc of replaced) await removeDocument(doc.url.replace(/^private:/, ""));
+@@ -141,7 +159,8 @@ export class VendorOnboardingController {
+       .from(vendorDocuments)
+       .where(and(eq(vendorDocuments.id, id), eq(vendorDocuments.vendorId, vendor.vendorId)));
+     if (!doc) throw new NotFoundException("Not found");
+-    if (doc.status === "accepted") throw new BadRequestException("Accepted documents can't be removed. Upload a new one instead.");
++    if (doc.status === "accepted")
++      throw new BadRequestException("Accepted documents can't be removed. Upload a new one instead.");
+     await this.db.delete(vendorDocuments).where(eq(vendorDocuments.id, doc.id));
+     await removeDocument(doc.url.replace(/^private:/, ""));
+     return { ok: true };
+@@ -192,7 +211,8 @@ export class VendorOnboardingController {
+   ) {
+     assertOwner(vendor);
+     assertEditable(vendor.vendorStatus);
+-    if (!this.paystack.enabled) throw new ServiceUnavailableException("Bank verification isn't available right now. Try again later.");
++    if (!this.paystack.enabled)
++      throw new ServiceUnavailableException("Bank verification isn't available right now. Try again later.");
+     const tooMany = "Too many bank checks. Try again in an hour.";
+     this.bankLimiter.hit(vendor.vendorId, tooMany);
+     this.bankIpLimiter.hit(request.ip ?? "?", tooMany);
+@@ -201,7 +221,11 @@ export class VendorOnboardingController {
+     let recipient: { recipientCode: string; bankName: string | null };
+     try {
+       accountName = (await this.paystack.resolveAccount(body.accountNumber, body.bankCode)).accountName;
+-      recipient = await this.paystack.createTransferRecipient({ name: accountName, accountNumber: body.accountNumber, bankCode: body.bankCode });
++      recipient = await this.paystack.createTransferRecipient({
++        name: accountName,
++        accountNumber: body.accountNumber,
++        bankCode: body.bankCode,
++      });
+     } catch (error) {
+       if (error instanceof PaystackError && [400, 404, 422].includes(error.status)) {
+         throw new BadRequestException("We couldn't verify that account. Check the bank and the account number.");
+@@ -213,14 +237,22 @@ export class VendorOnboardingController {
+     let saved: typeof vendorBankAccounts.$inferSelect;
+     try {
+       saved = await this.db.transaction(async (tx) => {
+-        const current = await tx.select().from(vendorBankAccounts).where(eq(vendorBankAccounts.vendorId, vendor.vendorId));
++        const current = await tx
++          .select()
++          .from(vendorBankAccounts)
++          .where(eq(vendorBankAccounts.vendorId, vendor.vendorId));
+         if (current.some((bank) => bank.isDefault && bank.paystackRecipientCode === recipient.recipientCode)) {
+           throw new BadRequestException("That's already your payout account.");
+         }
+         // Before approval everything is replaced; after it, only an earlier pending request is.
+         await tx
+           .delete(vendorBankAccounts)
+-          .where(and(eq(vendorBankAccounts.vendorId, vendor.vendorId), approved ? eq(vendorBankAccounts.isDefault, false) : undefined));
++          .where(
++            and(
++              eq(vendorBankAccounts.vendorId, vendor.vendorId),
++              approved ? eq(vendorBankAccounts.isDefault, false) : undefined,
++            ),
++          );
+         const [row] = await tx
+           .insert(vendorBankAccounts)
+           .values({
+@@ -239,7 +271,9 @@ export class VendorOnboardingController {
+     } catch (error) {
+       // Paystack returns the same recipient for the same account, so this means another shop has it.
+       if (isUniqueViolation(error, "recipient_code")) {
+-        throw new ConflictException("This bank account is already linked to another shop. Contact support if it's yours.");
++        throw new ConflictException(
++          "This bank account is already linked to another shop. Contact support if it's yours.",
++        );
+       }
+       throw error;
+     }
+@@ -268,7 +302,10 @@ export class VendorOnboardingController {
+       throw new ConflictException("Your application has already been submitted.");
+     }
+     if (state.missing.length) {
+-      throw new BadRequestException({ message: `Finish these first: ${state.missing.join(", ")}.`, missing: state.missing });
++      throw new BadRequestException({
++        message: `Finish these first: ${state.missing.join(", ")}.`,
++        missing: state.missing,
++      });
+     }
+     const [updated] = await this.db
+       .update(vendors)
+diff --git a/apps/api/src/vendor/vendor-products.controller.ts b/apps/api/src/vendor/vendor-products.controller.ts
+new file mode 100644
+index 0000000..8950b45
+--- /dev/null
++++ b/apps/api/src/vendor/vendor-products.controller.ts
+@@ -0,0 +1,184 @@
++import {
++  Body,
++  Controller,
++  Delete,
++  ForbiddenException,
++  Get,
++  HttpCode,
++  Param,
++  ParseUUIDPipe,
++  Patch,
++  Post,
++  Put,
++  Query,
++  UploadedFile,
++  UseGuards,
++  UseInterceptors,
++} from "@nestjs/common";
++import { FileInterceptor } from "@nestjs/platform-express";
++import { asc, eq } from "drizzle-orm";
++import { z } from "zod";
++import { InjectDb } from "../db/database.module";
++import type { Database } from "../db/client";
++import { categories } from "../db/schema";
++import { ZodPipe } from "../common/validation";
++import type { UploadedImage } from "../common/storage";
++import { Vendor, VendorGuard, type VendorContext } from "./vendor.guard";
++import {
++  VendorProductsService,
++  createBody,
++  listQuery,
++  updateBody,
++  variantInput,
++  variantPatch,
++} from "./vendor-products.service";
++
++const stockBody = z.object({ quantity: z.number().int().min(0).max(1_000_000) });
++const visibleBody = z.object({ visible: z.boolean() });
++
++/** Only an approved shop can create or change products; anyone signed in to it can look. */
++function assertSelling(vendor: VendorContext): void {
++  if (vendor.vendorStatus !== "approved")
++    throw new ForbiddenException("Your shop needs to be approved before you can sell.");
++}
++
++/** The vendor's catalogue. Every call is scoped to the signed-in vendor's own products. */
++@Controller("vendor")
++@UseGuards(VendorGuard)
++export class VendorProductsController {
++  constructor(
++    @InjectDb() private readonly db: Database,
++    private readonly products: VendorProductsService,
++  ) {}
++
++  /** For the category picker. */
++  @Get("categories")
++  async categories() {
++    const rows = await this.db
++      .select({ id: categories.id, name: categories.name, parentId: categories.parentId })
++      .from(categories)
++      .where(eq(categories.isActive, true))
++      .orderBy(asc(categories.sortOrder), asc(categories.name));
++    return { categories: rows };
++  }
++
++  @Get("products")
++  list(@Vendor() vendor: VendorContext, @Query(new ZodPipe(listQuery)) query: z.infer<typeof listQuery>) {
++    return this.products.list(query, vendor.vendorId);
++  }
++
++  @Post("products")
++  async create(@Vendor() vendor: VendorContext, @Body(new ZodPipe(createBody)) body: z.infer<typeof createBody>) {
++    assertSelling(vendor);
++    const id = await this.products.create(vendor.vendorId, vendor.user.id, body);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  @Get("products/:id")
++  detail(@Vendor() vendor: VendorContext, @Param("id", ParseUUIDPipe) id: string) {
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  @Patch("products/:id")
++  async update(
++    @Vendor() vendor: VendorContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @Body(new ZodPipe(updateBody)) body: z.infer<typeof updateBody>,
++  ) {
++    assertSelling(vendor);
++    await this.products.update(vendor.vendorId, vendor.user.id, id, body);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  /** "Delete product": gone from the shop and from the vendor's list; past orders keep it. */
++  @Delete("products/:id")
++  async remove(@Vendor() vendor: VendorContext, @Param("id", ParseUUIDPipe) id: string) {
++    assertSelling(vendor);
++    await this.products.archive(vendor.vendorId, id);
++    return { ok: true };
++  }
++
++  /** Show or hide an approved product without deleting it. */
++  @Patch("products/:id/visibility")
++  async visibility(
++    @Vendor() vendor: VendorContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @Body(new ZodPipe(visibleBody)) body: z.infer<typeof visibleBody>,
++  ) {
++    assertSelling(vendor);
++    await this.products.setVisible(vendor.vendorId, id, body.visible);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  /** "Submit for review". */
++  @Post("products/:id/submit")
++  @HttpCode(200)
++  async submit(@Vendor() vendor: VendorContext, @Param("id", ParseUUIDPipe) id: string) {
++    assertSelling(vendor);
++    await this.products.submit(vendor.vendorId, id);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  // ---------- options and stock ----------
++
++  @Post("products/:id/variants")
++  async addVariant(
++    @Vendor() vendor: VendorContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @Body(new ZodPipe(variantInput)) body: z.infer<typeof variantInput>,
++  ) {
++    assertSelling(vendor);
++    await this.products.addVariant(vendor.vendorId, id, body);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  @Patch("products/:id/variants/:variantId")
++  async updateVariant(
++    @Vendor() vendor: VendorContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @Param("variantId", ParseUUIDPipe) variantId: string,
++    @Body(new ZodPipe(variantPatch)) body: z.infer<typeof variantPatch>,
++  ) {
++    assertSelling(vendor);
++    await this.products.updateVariant(vendor.vendorId, id, variantId, body);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  /** Sets the number in stock (not "add"): what the vendor counts on the shelf. */
++  @Put("products/:id/variants/:variantId/stock")
++  async stock(
++    @Vendor() vendor: VendorContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @Param("variantId", ParseUUIDPipe) variantId: string,
++    @Body(new ZodPipe(stockBody)) body: z.infer<typeof stockBody>,
++  ) {
++    assertSelling(vendor);
++    await this.products.setStock(vendor.vendorId, id, variantId, body.quantity);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  // ---------- photos ----------
++
++  @Post("products/:id/photos")
++  @UseInterceptors(FileInterceptor("photo", { limits: { fileSize: 5 * 1024 * 1024 } }))
++  async addPhoto(
++    @Vendor() vendor: VendorContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @UploadedFile() file?: UploadedImage,
++  ) {
++    assertSelling(vendor);
++    await this.products.addPhoto(vendor.vendorId, vendor.user.id, id, file);
++    return this.products.detail(id, vendor.vendorId);
++  }
++
++  @Delete("products/:id/photos/:photoId")
++  async removePhoto(
++    @Vendor() vendor: VendorContext,
++    @Param("id", ParseUUIDPipe) id: string,
++    @Param("photoId", ParseUUIDPipe) photoId: string,
++  ) {
++    assertSelling(vendor);
++    await this.products.removePhoto(vendor.vendorId, id, photoId);
++    return this.products.detail(id, vendor.vendorId);
++  }
++}
+diff --git a/apps/api/src/vendor/vendor-products.service.ts b/apps/api/src/vendor/vendor-products.service.ts
+new file mode 100644
+index 0000000..a1fedc7
+--- /dev/null
++++ b/apps/api/src/vendor/vendor-products.service.ts
+@@ -0,0 +1,615 @@
++import { randomBytes } from "node:crypto";
++import { BadRequestException, ConflictException, Injectable, NotFoundException } from "@nestjs/common";
++import { and, asc, count, desc, eq, ilike, inArray, isNull, or, sql } from "drizzle-orm";
++import { z } from "zod";
++import { nairaToKobo } from "@sidi/shared";
++import { InjectDb } from "../db/database.module";
++import type { Database, DbOrTx } from "../db/client";
++import { auditLogs, categories, productImages, productVariants, products, variantStock, vendors } from "../db/schema";
++import { assetUrl } from "../common/assets";
++import { removeImage, saveImage, type UploadedImage } from "../common/storage";
++import { MarketplaceService } from "./marketplace.service";
++import { isUniqueViolation, slugify } from "./vendor.service";
++
++export const MODERATION = ["draft", "pending_review", "approved", "rejected"] as const;
++export type Moderation = (typeof MODERATION)[number];
++
++const MAX_PHOTOS = 8;
++const PAGE_SIZE = 20;
++const toNaira = (kobo: number) => (kobo / 100).toFixed(2);
++const MAX_KOBO = 100_000_000_00; // ₦100 million
++
++export const variantInput = z.object({
++  variantName: z.string().trim().min(1, "Name this option (for example “Pack of 4”).").max(100).default("Each"),
++  optionValue: z.string().trim().max(60).nullable().optional(),
++  sku: z
++    .string()
++    .trim()
++    .regex(/^[A-Za-z0-9._-]{1,40}$/, "A SKU can use letters, numbers, dots, dashes and underscores.")
++    .optional(),
++  price: z.number().int().positive("Enter the price.").max(MAX_KOBO),
++  compareAtPrice: z.number().int().positive().max(MAX_KOBO).nullable().optional(),
++  stock: z.number().int().min(0).max(1_000_000).default(0),
++});
++export const createBody = z.object({
++  name: z.string().trim().min(2, "Enter the product name.").max(200),
++  categoryId: z.string().uuid("Choose a category."),
++  description: z.string().trim().max(2000).optional(),
++  brand: z.string().trim().max(100).optional(),
++  variants: z.array(variantInput).min(1, "Add at least one option to sell.").max(20),
++});
++// Only these can be changed by a vendor. Anything else in the body is dropped.
++export const updateBody = z.object({
++  name: z.string().trim().min(2).max(200).optional(),
++  categoryId: z.string().uuid().optional(),
++  description: z.string().trim().max(2000).nullable().optional(),
++  brand: z.string().trim().max(100).nullable().optional(),
++  optionLabel: z.string().trim().max(60).nullable().optional(),
++  keyFeatures: z.array(z.string().trim().min(1).max(120)).max(12).optional(),
++  returnWindowHours: z
++    .number()
++    .int()
++    .min(0)
++    .max(24 * 90)
++    .nullable()
++    .optional(),
++});
++export const variantPatch = z.object({
++  variantName: z.string().trim().min(1).max(100).optional(),
++  optionValue: z.string().trim().max(60).nullable().optional(),
++  price: z.number().int().positive().max(MAX_KOBO).optional(),
++  compareAtPrice: z.number().int().positive().max(MAX_KOBO).nullable().optional(),
++  isActive: z.boolean().optional(),
++  isDefault: z.boolean().optional(),
++});
++export const listQuery = z.object({
++  status: z.enum(MODERATION).optional(),
++  q: z.string().trim().max(100).optional(),
++  page: z.coerce.number().int().min(1).default(1),
++});
++
++type Product = typeof products.$inferSelect;
++
++/** Everything a vendor (and the staff who review them) does with a vendor's products. */
++@Injectable()
++export class VendorProductsService {
++  constructor(
++    @InjectDb() private readonly db: Database,
++    private readonly marketplace: MarketplaceService,
++  ) {}
++
++  // ---------- reading ----------
++
++  /** The vendor's own products (or, with no vendor given, everyone's, for staff). */
++  async list(query: z.infer<typeof listQuery>, vendorId?: string) {
++    const search = query.q ? `%${query.q.replace(/[%_]/g, "")}%` : null;
++    const base = and(
++      isNull(products.archivedAt),
++      vendorId ? eq(products.vendorId, vendorId) : sql`${products.vendorId} IS NOT NULL`,
++      search ? or(ilike(products.name, search)) : undefined,
++    );
++    const rows = await this.db
++      .select()
++      .from(products)
++      .where(and(base, query.status ? eq(products.moderationStatus, query.status) : undefined))
++      // Waiting-for-review items oldest first (fair queue); everything else newest first.
++      .orderBy(query.status === "pending_review" ? asc(products.updatedAt) : desc(products.updatedAt))
++      .limit(PAGE_SIZE)
++      .offset((query.page - 1) * PAGE_SIZE);
++    const tabs = await this.db
++      .select({ status: products.moderationStatus, n: count() })
++      .from(products)
++      .where(base)
++      .groupBy(products.moderationStatus);
++    const ids = rows.map((row) => row.id);
++    const variants = ids.length
++      ? await this.db.select().from(productVariants).where(inArray(productVariants.productId, ids))
++      : [];
++    const stocks = variants.length
++      ? await this.db
++          .select()
++          .from(variantStock)
++          .where(
++            inArray(
++              variantStock.productVariantId,
++              variants.map((variant) => variant.id),
++            ),
++          )
++      : [];
++    const vendorIds = [...new Set(rows.map((row) => row.vendorId).filter((id): id is string => Boolean(id)))];
++    const owners = vendorIds.length
++      ? await this.db
++          .select({ id: vendors.id, name: vendors.name, status: vendors.status })
++          .from(vendors)
++          .where(inArray(vendors.id, vendorIds))
++      : [];
++    const marketplaceOn = await this.marketplace.isLive();
++    const items = rows.map((row) => {
++      const mine = variants.filter((variant) => variant.productId === row.id);
++      const active = mine.filter((variant) => variant.isActive);
++      const prices = (active.length ? active : mine).map((variant) => nairaToKobo(variant.price));
++      const owner = owners.find((entry) => entry.id === row.vendorId);
++      return {
++        id: row.id,
++        name: row.name,
++        status: row.moderationStatus,
++        rejectionReason: row.rejectionReason,
++        isVisible: row.isActive,
++        isLive: this.isLive(row, owner?.status, marketplaceOn),
++        fromPrice: prices.length ? Math.min(...prices) : null,
++        stock: stocks
++          .filter((stock) => mine.some((variant) => variant.id === stock.productVariantId))
++          .reduce((sum, stock) => sum + stock.quantityAvailable, 0),
++        variantCount: mine.length,
++        photoUrl: assetUrl(row.imageUrl),
++        vendor: owner ? { id: owner.id, name: owner.name } : null,
++        updatedAt: row.updatedAt,
++      };
++    });
++    const num = (status: string) => tabs.find((tab) => tab.status === status)?.n ?? 0;
++    return {
++      items,
++      page: query.page,
++      pageSize: PAGE_SIZE,
++      counts: {
++        draft: num("draft"),
++        pending_review: num("pending_review"),
++        approved: num("approved"),
++        rejected: num("rejected"),
++      },
++    };
++  }
++
++  /** One product in full. With a vendorId it must be that vendor's; staff pass none. */
++  async detail(productId: string, vendorId?: string) {
++    const product = await this.load(this.db, productId, vendorId);
++    const [category, variants, photos, owner, marketplaceOn] = await Promise.all([
++      this.db.select({ name: categories.name }).from(categories).where(eq(categories.id, product.categoryId)),
++      this.db
++        .select()
++        .from(productVariants)
++        .where(eq(productVariants.productId, productId))
++        .orderBy(asc(productVariants.position), asc(productVariants.variantName)),
++      this.db
++        .select()
++        .from(productImages)
++        .where(eq(productImages.productId, productId))
++        .orderBy(asc(productImages.sortOrder)),
++      product.vendorId
++        ? this.db
++            .select({ id: vendors.id, name: vendors.name, status: vendors.status })
++            .from(vendors)
++            .where(eq(vendors.id, product.vendorId))
++        : Promise.resolve([]),
++      this.marketplace.isLive(),
++    ]);
++    const stocks = variants.length
++      ? await this.db
++          .select()
++          .from(variantStock)
++          .where(
++            inArray(
++              variantStock.productVariantId,
++              variants.map((variant) => variant.id),
++            ),
++          )
++      : [];
++    const missing = this.missing(product, variants, photos.length);
++    return {
++      id: product.id,
++      name: product.name,
++      slug: product.slug,
++      description: product.description,
++      brand: product.brand,
++      categoryId: product.categoryId,
++      categoryName: category[0]?.name ?? null,
++      optionLabel: product.optionLabel,
++      keyFeatures: product.keyFeatures ?? [],
++      returnWindowHours: product.returnWindowHours,
++      status: product.moderationStatus,
++      rejectionReason: product.rejectionReason,
++      isVisible: product.isActive,
++      isLive: this.isLive(product, owner[0]?.status, marketplaceOn),
++      photos: photos.map((photo) => ({ id: photo.id, url: assetUrl(photo.url) })),
++      variants: variants.map((variant) => ({
++        id: variant.id,
++        variantName: variant.variantName,
++        optionValue: variant.optionValue,
++        sku: variant.sku,
++        price: nairaToKobo(variant.price),
++        compareAtPrice: variant.compareAtPrice ? nairaToKobo(variant.compareAtPrice) : null,
++        isActive: variant.isActive,
++        isDefault: variant.isDefault,
++        stock: stocks.find((stock) => stock.productVariantId === variant.id)?.quantityAvailable ?? 0,
++      })),
++      vendor: owner[0] ? { id: owner[0].id, name: owner[0].name } : null,
++      missing,
++      canSubmit:
++        missing.length === 0 && (product.moderationStatus === "draft" || product.moderationStatus === "rejected"),
++      createdAt: product.createdAt,
++      updatedAt: product.updatedAt,
++    };
++  }
++
++  /** What shoppers can actually see right now (the same rule the storefront uses). */
++  private isLive(product: Product, vendorStatus: string | undefined, marketplaceOn: boolean): boolean {
++    return product.isActive && product.moderationStatus === "approved" && vendorStatus === "approved" && marketplaceOn;
++  }
++
++  private missing(product: Product, variants: (typeof productVariants.$inferSelect)[], photoCount: number): string[] {
++    const missing: string[] = [];
++    if ((product.description ?? "").trim().length < 20) missing.push("A description (at least 20 characters)");
++    if (photoCount < 1) missing.push("At least one photo");
++    if (!variants.some((variant) => variant.isActive && Number(variant.price) > 0))
++      missing.push("At least one option on sale");
++    return missing;
++  }
++
++  // ---------- creating and editing ----------
++
++  async create(vendorId: string, actorId: string, body: z.infer<typeof createBody>): Promise<string> {
++    const [category] = await this.db
++      .select({ id: categories.id })
++      .from(categories)
++      .where(and(eq(categories.id, body.categoryId), eq(categories.isActive, true)));
++    if (!category) throw new BadRequestException("Choose a category.");
++    for (const variant of body.variants) this.checkPrices(variant.price, variant.compareAtPrice);
++    const slug = await this.uniqueSlug(body.name);
++    try {
++      return await this.db.transaction(async (tx) => {
++        const first = body.variants[0]!;
++        const [product] = await tx
++          .insert(products)
++          .values({
++            vendorId,
++            categoryId: body.categoryId,
++            name: body.name,
++            slug,
++            description: body.description ?? null,
++            brand: body.brand ?? null,
++            basePrice: toNaira(first.price),
++            isActive: false, // switched on when staff approve it
++            moderationStatus: "draft",
++            returnWindowHours: 168,
++            lastEditedBy: actorId,
++          })
++          .returning();
++        await this.insertVariants(tx, vendorId, product!.id, body.variants, 0);
++        await this.syncBasePrice(tx, product!.id);
++        return product!.id;
++      });
++    } catch (error) {
++      if (isUniqueViolation(error, "sku"))
++        throw new ConflictException("One of those SKUs is already in use. Choose another.");
++      throw error;
++    }
++  }
++
++  async update(vendorId: string, actorId: string, productId: string, body: z.infer<typeof updateBody>): Promise<void> {
++    const product = await this.load(this.db, productId, vendorId);
++    if (Object.keys(body).length === 0) throw new BadRequestException("There's nothing to change.");
++    if (body.categoryId) {
++      const [category] = await this.db
++        .select({ id: categories.id })
++        .from(categories)
++        .where(and(eq(categories.id, body.categoryId), eq(categories.isActive, true)));
++      if (!category) throw new BadRequestException("Choose a category.");
++    }
++    const contentChanged = ["name", "categoryId", "description", "brand", "optionLabel", "keyFeatures"].some(
++      (key) =>
++        (body as Record<string, unknown>)[key] !== undefined &&
++        JSON.stringify((body as Record<string, unknown>)[key]) !==
++          JSON.stringify((product as Record<string, unknown>)[key]),
++    );
++    await this.db
++      .update(products)
++      .set({ ...body, lastEditedBy: actorId, ...this.reviewAfterEdit(product, contentChanged) })
++      .where(eq(products.id, productId));
++  }
++
++  async setVisible(vendorId: string, productId: string, visible: boolean): Promise<void> {
++    const product = await this.load(this.db, productId, vendorId);
++    if (visible && product.moderationStatus !== "approved") {
++      throw new ConflictException("A product can only be shown once staff have approved it.");
++    }
++    await this.db.update(products).set({ isActive: visible }).where(eq(products.id, productId));
++  }
++
++  async archive(vendorId: string, productId: string): Promise<void> {
++    await this.load(this.db, productId, vendorId);
++    await this.db
++      .update(products)
++      .set({ archivedAt: new Date(), isActive: false, dealRank: null, popularRank: null })
++      .where(eq(products.id, productId));
++  }
++
++  /** Changing what shoppers read on an approved product sends it back to review and takes it down meanwhile. */
++  private reviewAfterEdit(product: Product, contentChanged: boolean): Partial<typeof products.$inferInsert> {
++    if (!contentChanged || product.moderationStatus !== "approved") return {};
++    return { moderationStatus: "pending_review", isActive: false, rejectionReason: null };
++  }
++
++  // ---------- options (variants) and stock ----------
++
++  async addVariant(vendorId: string, productId: string, input: z.infer<typeof variantInput>): Promise<void> {
++    const product = await this.load(this.db, productId, vendorId);
++    this.checkPrices(input.price, input.compareAtPrice);
++    const existing = await this.db
++      .select({ id: productVariants.id })
++      .from(productVariants)
++      .where(eq(productVariants.productId, productId));
++    if (existing.length >= 20) throw new BadRequestException("A product can have up to 20 options.");
++    try {
++      await this.db.transaction(async (tx) => {
++        await this.insertVariants(tx, vendorId, productId, [input], existing.length);
++        await this.syncBasePrice(tx, productId);
++        const set = this.reviewAfterEdit(product, true);
++        if (Object.keys(set).length) await tx.update(products).set(set).where(eq(products.id, productId));
++      });
++    } catch (error) {
++      if (isUniqueViolation(error, "sku")) throw new ConflictException("That SKU is already in use. Choose another.");
++      throw error;
++    }
++  }
++
++  async updateVariant(
++    vendorId: string,
++    productId: string,
++    variantId: string,
++    patch: z.infer<typeof variantPatch>,
++  ): Promise<void> {
++    const product = await this.load(this.db, productId, vendorId);
++    const [variant] = await this.db
++      .select()
++      .from(productVariants)
++      .where(and(eq(productVariants.id, variantId), eq(productVariants.productId, productId)));
++    if (!variant) throw new NotFoundException("Not found");
++    if (Object.keys(patch).length === 0) throw new BadRequestException("There's nothing to change.");
++    const price = patch.price ?? nairaToKobo(variant.price);
++    const compare =
++      patch.compareAtPrice === undefined
++        ? variant.compareAtPrice
++          ? nairaToKobo(variant.compareAtPrice)
++          : null
++        : patch.compareAtPrice;
++    this.checkPrices(price, compare);
++    const nameChanged =
++      (patch.variantName !== undefined && patch.variantName !== variant.variantName) ||
++      (patch.optionValue !== undefined && patch.optionValue !== variant.optionValue);
++    await this.db.transaction(async (tx) => {
++      if (patch.isDefault === true)
++        await tx.update(productVariants).set({ isDefault: false }).where(eq(productVariants.productId, productId));
++      await tx
++        .update(productVariants)
++        .set({
++          ...(patch.variantName !== undefined ? { variantName: patch.variantName } : {}),
++          ...(patch.optionValue !== undefined ? { optionValue: patch.optionValue } : {}),
++          ...(patch.price !== undefined ? { price: toNaira(patch.price) } : {}),
++          ...(patch.compareAtPrice !== undefined
++            ? { compareAtPrice: patch.compareAtPrice === null ? null : toNaira(patch.compareAtPrice) }
++            : {}),
++          ...(patch.isActive !== undefined ? { isActive: patch.isActive } : {}),
++          ...(patch.isDefault !== undefined ? { isDefault: patch.isDefault } : {}),
++        })
++        .where(eq(productVariants.id, variantId));
++      await this.syncBasePrice(tx, productId);
++      const set = this.reviewAfterEdit(product, nameChanged);
++      if (Object.keys(set).length) await tx.update(products).set(set).where(eq(products.id, productId));
++    });
++  }
++
++  /** Stock is the vendor's own number and never needs review. */
++  async setStock(vendorId: string, productId: string, variantId: string, quantity: number): Promise<void> {
++    await this.load(this.db, productId, vendorId);
++    const [variant] = await this.db
++      .select({ id: productVariants.id })
++      .from(productVariants)
++      .where(and(eq(productVariants.id, variantId), eq(productVariants.productId, productId)));
++    if (!variant) throw new NotFoundException("Not found");
++    await this.db
++      .insert(variantStock)
++      .values({ productVariantId: variantId, quantityAvailable: quantity })
++      .onConflictDoUpdate({
++        target: variantStock.productVariantId,
++        set: { quantityAvailable: quantity, updatedAt: new Date() },
++      });
++  }
++
++  // ---------- photos ----------
++
++  async addPhoto(vendorId: string, actorId: string, productId: string, file: UploadedImage | undefined): Promise<void> {
++    const product = await this.load(this.db, productId, vendorId);
++    const existing = await this.db.select().from(productImages).where(eq(productImages.productId, productId));
++    if (existing.length >= MAX_PHOTOS) throw new BadRequestException(`A product can have up to ${MAX_PHOTOS} photos.`);
++    const url = await saveImage(file, "products");
++    await this.db.transaction(async (tx) => {
++      await tx.insert(productImages).values({ productId, url, sortOrder: existing.length });
++      await tx
++        .update(products)
++        .set({
++          ...(product.imageUrl ? {} : { imageUrl: url }),
++          lastEditedBy: actorId,
++          ...this.reviewAfterEdit(product, true),
++        })
++        .where(eq(products.id, productId));
++    });
++  }
++
++  async removePhoto(vendorId: string, productId: string, photoId: string): Promise<void> {
++    const product = await this.load(this.db, productId, vendorId);
++    const [photo] = await this.db
++      .select()
++      .from(productImages)
++      .where(and(eq(productImages.id, photoId), eq(productImages.productId, productId)));
++    if (!photo) throw new NotFoundException("Not found");
++    await this.db.transaction(async (tx) => {
++      await tx.delete(productImages).where(eq(productImages.id, photoId));
++      const [first] = await tx
++        .select()
++        .from(productImages)
++        .where(eq(productImages.productId, productId))
++        .orderBy(asc(productImages.sortOrder))
++        .limit(1);
++      await tx
++        .update(products)
++        .set({ imageUrl: first?.url ?? null, ...this.reviewAfterEdit(product, true) })
++        .where(eq(products.id, productId));
++    });
++    await removeImage(photo.url);
++  }
++
++  // ---------- review ----------
++
++  async submit(vendorId: string, productId: string): Promise<void> {
++    const product = await this.load(this.db, productId, vendorId);
++    if (product.moderationStatus !== "draft" && product.moderationStatus !== "rejected") {
++      throw new ConflictException(
++        product.moderationStatus === "approved"
++          ? "This product is already approved."
++          : "This product is already waiting for review.",
++      );
++    }
++    const [variants, photos] = await Promise.all([
++      this.db.select().from(productVariants).where(eq(productVariants.productId, productId)),
++      this.db.select({ id: productImages.id }).from(productImages).where(eq(productImages.productId, productId)),
++    ]);
++    const missing = this.missing(product, variants, photos.length);
++    if (missing.length)
++      throw new BadRequestException({ message: `Finish these first: ${missing.join(", ")}.`, missing });
++    const [updated] = await this.db
++      .update(products)
++      .set({ moderationStatus: "pending_review", rejectionReason: null })
++      .where(
++        and(
++          eq(products.id, productId),
++          eq(products.vendorId, vendorId),
++          or(eq(products.moderationStatus, "draft"), eq(products.moderationStatus, "rejected")),
++        ),
++      )
++      .returning({ id: products.id });
++    if (!updated) throw new ConflictException("This product is already waiting for review.");
++  }
++
++  /** Staff: approve a product that is waiting for review. It goes on sale as soon as the marketplace is open. */
++  async approve(staffId: string, productId: string): Promise<void> {
++    const [updated] = await this.db
++      .update(products)
++      .set({ moderationStatus: "approved", rejectionReason: null, isActive: true, lastEditedBy: staffId })
++      .where(
++        and(
++          eq(products.id, productId),
++          sql`${products.vendorId} IS NOT NULL`,
++          eq(products.moderationStatus, "pending_review"),
++          isNull(products.archivedAt),
++        ),
++      )
++      .returning({ id: products.id });
++    if (!updated) throw new ConflictException("Only a product waiting for review can be approved.");
++    await this.db
++      .insert(auditLogs)
++      .values({ actorUserId: staffId, action: "vendor_product_approved", entityType: "product", entityId: productId });
++  }
++
++  /** Staff: send a product back with a reason, or take down one that is already approved. */
++  async reject(staffId: string, productId: string, reason: string): Promise<void> {
++    const [updated] = await this.db
++      .update(products)
++      .set({
++        moderationStatus: "rejected",
++        rejectionReason: reason,
++        isActive: false,
++        dealRank: null,
++        popularRank: null,
++        lastEditedBy: staffId,
++      })
++      .where(
++        and(
++          eq(products.id, productId),
++          sql`${products.vendorId} IS NOT NULL`,
++          or(eq(products.moderationStatus, "pending_review"), eq(products.moderationStatus, "approved")),
++          isNull(products.archivedAt),
++        ),
++      )
++      .returning({ id: products.id });
++    if (!updated) throw new ConflictException("Only a product that is waiting for review or approved can be rejected.");
++    await this.db.insert(auditLogs).values({
++      actorUserId: staffId,
++      action: "vendor_product_rejected",
++      entityType: "product",
++      entityId: productId,
++      details: { reason },
++    });
++  }
++
++  // ---------- helpers ----------
++
++  /** A product by id, only if it is this vendor's (or any vendor's, for staff) and not deleted. */
++  private async load(db: DbOrTx, productId: string, vendorId?: string): Promise<Product> {
++    const [product] = await db
++      .select()
++      .from(products)
++      .where(
++        and(
++          eq(products.id, productId),
++          isNull(products.archivedAt),
++          vendorId ? eq(products.vendorId, vendorId) : sql`${products.vendorId} IS NOT NULL`,
++        ),
++      );
++    if (!product) throw new NotFoundException("Not found");
++    return product;
++  }
++
++  private checkPrices(price: number, compareAtPrice: number | null | undefined) {
++    if (compareAtPrice && compareAtPrice <= price)
++      throw new BadRequestException("The “was” price must be higher than the price.");
++  }
++
++  private async uniqueSlug(name: string): Promise<string> {
++    const base = slugify(name);
++    const taken = await this.db
++      .select({ slug: products.slug })
++      .from(products)
++      .where(ilike(products.slug, `${base}%`));
++    return taken.some((row) => row.slug === base) ? `${base}-${randomBytes(3).toString("hex")}` : base;
++  }
++
++  private async insertVariants(
++    tx: DbOrTx,
++    vendorId: string,
++    productId: string,
++    inputs: z.infer<typeof variantInput>[],
++    startPosition: number,
++  ) {
++    const prefix = `V${vendorId.replace(/-/g, "").slice(0, 6).toUpperCase()}`;
++    for (const [index, input] of inputs.entries()) {
++      // SKUs are unique across the whole store, so each vendor's own are prefixed with the shop's code.
++      const sku = `${prefix}-${(input.sku ?? randomBytes(3).toString("hex")).toUpperCase()}`;
++      const [variant] = await tx
++        .insert(productVariants)
++        .values({
++          productId,
++          variantName: input.variantName,
++          optionValue: input.optionValue ?? null,
++          sku,
++          price: toNaira(input.price),
++          compareAtPrice: input.compareAtPrice ? toNaira(input.compareAtPrice) : null,
++          isDefault: startPosition + index === 0,
++          position: startPosition + index,
++        })
++        .returning({ id: productVariants.id });
++      await tx.insert(variantStock).values({ productVariantId: variant!.id, quantityAvailable: input.stock });
++    }
++  }
++
++  /** The product's "from" price follows its default (or cheapest) option that is on sale. */
++  private async syncBasePrice(tx: DbOrTx, productId: string) {
++    const variants = await tx
++      .select()
++      .from(productVariants)
++      .where(and(eq(productVariants.productId, productId), eq(productVariants.isActive, true)));
++    if (!variants.length) return;
++    const chosen =
++      variants.find((variant) => variant.isDefault) ?? variants.sort((a, b) => Number(a.price) - Number(b.price))[0]!;
++    await tx.update(products).set({ basePrice: chosen.price }).where(eq(products.id, productId));
++  }
++}
+diff --git a/apps/api/src/vendor/vendor.module.ts b/apps/api/src/vendor/vendor.module.ts
+index 5b98388..faf57c5 100644
+--- a/apps/api/src/vendor/vendor.module.ts
++++ b/apps/api/src/vendor/vendor.module.ts
+@@ -2,14 +2,17 @@ import { Module } from "@nestjs/common";
+ import { PaymentsModule } from "../payments/payments.module";
+ import { VendorAuthController } from "./vendor-auth.controller";
+ import { VendorOnboardingController } from "./vendor-onboarding.controller";
++import { VendorProductsController } from "./vendor-products.controller";
++import { VendorProductsService } from "./vendor-products.service";
++import { MarketplaceService } from "./marketplace.service";
+ import { VendorGuard } from "./vendor.guard";
+ import { VendorService } from "./vendor.service";
+ 
+ /** The vendor portal's API: apply, sign in, get approved. Cookie: sidi_vendor. */
+ @Module({
+   imports: [PaymentsModule],
+-  controllers: [VendorAuthController, VendorOnboardingController],
+-  providers: [VendorService, VendorGuard],
+-  exports: [VendorService],
++  controllers: [VendorAuthController, VendorOnboardingController, VendorProductsController],
++  providers: [VendorService, VendorGuard, VendorProductsService, MarketplaceService],
++  exports: [VendorService, VendorProductsService, MarketplaceService],
+ })
+ export class VendorModule {}
+diff --git a/apps/api/src/vendor/vendor.service.ts b/apps/api/src/vendor/vendor.service.ts
+index ed9c4f6..5d1172e 100644
+--- a/apps/api/src/vendor/vendor.service.ts
++++ b/apps/api/src/vendor/vendor.service.ts
+@@ -39,7 +39,24 @@ export function slugify(name: string): string {
+   return slug || "shop";
+ }
+ 
+-const NOISE = new Set(["LTD", "LIMITED", "NIG", "NIGERIA", "ENTERPRISES", "ENTERPRISE", "VENTURES", "STORES", "STORE", "AND", "SONS", "CO", "COMPANY", "PLC", "RC", "BN"]);
++const NOISE = new Set([
++  "LTD",
++  "LIMITED",
++  "NIG",
++  "NIGERIA",
++  "ENTERPRISES",
++  "ENTERPRISE",
++  "VENTURES",
++  "STORES",
++  "STORE",
++  "AND",
++  "SONS",
++  "CO",
++  "COMPANY",
++  "PLC",
++  "RC",
++  "BN",
++]);
+ function nameTokens(value: string): string[] {
+   return value
+     .toUpperCase()
+@@ -155,7 +172,14 @@ export class VendorService {
+   }
+ 
+   documentDto(doc: DocumentRow) {
+-    return { id: doc.id, kind: doc.kind, label: DOCUMENT_LABELS[doc.kind] ?? doc.kind, status: doc.status, note: doc.note, createdAt: doc.createdAt };
++    return {
++      id: doc.id,
++      kind: doc.kind,
++      label: DOCUMENT_LABELS[doc.kind] ?? doc.kind,
++      status: doc.status,
++      note: doc.note,
++      createdAt: doc.createdAt,
++    };
+   }
+ 
+   bankDto(bank: BankRow) {
+diff --git a/apps/api/test/fake-paystack.mjs b/apps/api/test/fake-paystack.mjs
+index b9d8150..9b2da60 100644
+--- a/apps/api/test/fake-paystack.mjs
++++ b/apps/api/test/fake-paystack.mjs
+@@ -167,10 +167,19 @@ http
+     if (req.method === "GET" && url.pathname === "/bank/resolve") {
+       const number = url.searchParams.get("account_number") ?? "";
+       const code = url.searchParams.get("bank_code");
+-      if (!/^\d{10}$/.test(number) || !code) return send(res, 400, { status: false, message: "Invalid account number or bank code" });
+-      if (number === "0000000000") return send(res, 422, { status: false, message: "Could not resolve account name. Check parameters or try again." });
++      if (!/^\d{10}$/.test(number) || !code)
++        return send(res, 400, { status: false, message: "Invalid account number or bank code" });
++      if (number === "0000000000")
++        return send(res, 422, {
++          status: false,
++          message: "Could not resolve account name. Check parameters or try again.",
++        });
+       const name = number.startsWith("77") ? "ZARA STORES LIMITED" : `TEST ACCOUNT ${number.slice(-4)}`;
+-      return send(res, 200, { status: true, message: "Account number resolved", data: { account_number: number, account_name: name, bank_id: 9 } });
++      return send(res, 200, {
++        status: true,
++        message: "Account number resolved",
++        data: { account_number: number, account_name: name, bank_id: 9 },
++      });
+     }
+     // Create recipient: the SAME account number and bank give the SAME recipient (as the real API does).
+     if (req.method === "POST" && url.pathname === "/transferrecipient") {
+@@ -190,14 +199,23 @@ http
+           type: "nuban",
+           name: body.name,
+           currency: "NGN",
+-          details: { account_number: body.account_number, account_name: null, bank_code: body.bank_code, bank_name: bankName },
++          details: {
++            account_number: body.account_number,
++            account_name: null,
++            bank_code: body.bank_code,
++            bank_name: bankName,
++          },
+         },
+       });
+     }
+     // List banks: one page, then empty pages, like the cursor-less paging the client reads until empty.
+     if (req.method === "GET" && url.pathname === "/bank") {
+       const pageNumber = Number(url.searchParams.get("page") ?? "1");
+-      return send(res, 200, { status: true, message: "Banks retrieved", data: pageNumber === 1 ? BANKS.map((bank) => ({ ...bank, active: true, is_deleted: false })) : [] });
++      return send(res, 200, {
++        status: true,
++        message: "Banks retrieved",
++        data: pageNumber === 1 ? BANKS.map((bank) => ({ ...bank, active: true, is_deleted: false })) : [],
++      });
+     }
+ 
+     send(res, 404, { status: false, message: `fake paystack: no ${req.method} ${url.pathname}` });
+diff --git a/apps/api/test/vendor-catalogue.e2e.sh b/apps/api/test/vendor-catalogue.e2e.sh
+new file mode 100755
+index 0000000..83baa10
+--- /dev/null
++++ b/apps/api/test/vendor-catalogue.e2e.sh
+@@ -0,0 +1,236 @@
++#!/usr/bin/env bash
++# Vendors' products: creating and editing them, options and stock, photos, sending them for
++# review, staff approval, the marketplace switch, suspension, and exactly what shoppers can see
++# and buy at each step. Needs the seeded API with the fake Paystack (as in CI), psql, DATABASE_URL
++# and SEED_STAFF_PASSWORD. For repeated local runs start the API with
++# VENDOR_APPLY_LIMIT=1000 VENDOR_BANK_IP_LIMIT=1000.
++source "$(dirname "$0")/lib.sh"
++GM_EMAIL="${SEED_STAFF_EMAIL:-manager@sidiandsons.example}"
++GM_PASSWORD="${SEED_STAFF_PASSWORD:?set SEED_STAFF_PASSWORD (and seed with it)}"
++DEMO_STAFF_PASSWORD="SidiStaff2026!"
++PW="VendorPass-2026!"
++RUN="$RANDOM$RANDOM"
++X="$JARS/shop-x"; Y="$JARS/shop-y"; Z="$JARS/shop-z"; GM="$JARS/gm"; AISHA="$JARS/aisha"
++acct() { printf '%s%04d%s' "$1" $((RANDOM % 10000)) "$2"; }
++
++apply() { # JAR EMAIL SHOP-NAME
++  call POST /vendor/auth/apply "{\"ownerName\":\"Zainab Bello\",\"email\":\"$2\",\"phone\":\"$(random_phone)\",\"password\":\"$PW\",\"businessName\":\"$3\",\"state\":\"Kaduna\",\"city\":\"Kaduna\"}" "$1"
++}
++upload() { curl -s -o /dev/null -w '%{http_code}' -X POST "$B/vendor/documents" -b "$1" -F "kind=$2" -F "file=@$3;type=$4"; }
++# JAR EMAIL SHOP-NAME ACCOUNT -> the shop's id, once staff have approved it
++approved_vendor() {
++  local jar="$1" email="$2" name="$3" account="$4" vid doc
++  apply "$jar" "$email" "$name" >/dev/null
++  call PATCH /vendor/profile "{\"legalName\":\"$name Limited\",\"cacNumber\":\"RC$RANDOM$RANDOM\"}" "$jar" >/dev/null
++  upload "$jar" cac_certificate "$JARS/cac.pdf" application/pdf >/dev/null
++  upload "$jar" director_id "$JARS/id.png" image/png >/dev/null
++  call PUT /vendor/bank-account "{\"bankCode\":\"058\",\"accountNumber\":\"$account\"}" "$jar" >/dev/null
++  call POST /vendor/submit '' "$jar" >/dev/null
++  vid=$(call GET /vendor/me '' "$jar" | json "d['vendor']['id']")
++  for doc in $(call GET "/admin/vendors/$vid" '' "$GM" | json "' '.join(x['id'] for x in d['documents'])"); do
++    call POST "/admin/vendors/$vid/documents/$doc/review" '{"status":"accepted"}' "$GM" >/dev/null
++  done
++  call POST "/admin/vendors/$vid/approve" '' "$GM" >/dev/null
++  echo "$vid"
++}
++photo() { curl -s -w '\n%{http_code}' -X POST "$B/vendor/products/$2/photos" -b "$1" -F "photo=@$3;type=image/png"; }
++visible() { status_of GET "/products/$1"; }          # SLUG -> what a shopper gets
++listed() { call GET "/products?q=$1&limit=60" | json "'$2' in [p['slug'] for p in d['items']]"; } # QUERY SLUG
++quote_available() { # VARIANT-ID -> whether checkout says the line can be bought
++  call POST /checkout/quote "{\"fulfillmentType\":\"delivery\",\"lines\":[{\"variantId\":\"$1\",\"quantity\":1}],\"address\":{\"latitude\":10.574052,\"longitude\":7.43}}" | json "d['lines'][0]['available']"
++}
++
++printf '%%PDF-1.4\n%s' "$(head -c 64 /dev/urandom | base64)" > "$JARS/cac.pdf"
++printf '\x89PNG\r\n\x1a\n%s' "$(head -c 64 /dev/urandom | base64)" > "$JARS/id.png"
++printf '\x89PNG\r\n\x1a\n%s' "$(head -c 64 /dev/urandom | base64)" > "$JARS/photo1.png"
++printf '\x89PNG\r\n\x1a\n%s' "$(head -c 64 /dev/urandom | base64)" > "$JARS/photo2.png"
++printf 'MZ this is a program, not a picture %s' "$(head -c 32 /dev/urandom | base64)" > "$JARS/evil.png"
++
++call POST /admin/auth/sign-in "{\"email\":\"$GM_EMAIL\",\"password\":\"$GM_PASSWORD\"}" "$GM" >/dev/null
++call POST /admin/auth/sign-in "{\"email\":\"aisha@sidiandsons.ng\",\"password\":\"$DEMO_STAFF_PASSWORD\"}" "$AISHA" >/dev/null
++call PUT /admin/marketplace '{"live":false}' "$GM" >/dev/null
++HOUSE=$(call GET "/products?limit=1" | json "d['items'][0]['slug']")
++check "the store's own products are on sale" "$(visible "$HOUSE")" 200
++
++echo "== shops and who may sell =="
++VX=$(approved_vendor "$X" "shop.x.$RUN@example.test" "Ankara House $RUN" "$(acct 77 1111)")
++VY=$(approved_vendor "$Y" "shop.y.$RUN@example.test" "Beads and Bags $RUN" "$(acct 55 2222)")
++apply "$Z" "shop.z.$RUN@example.test" "Waiting Shop $RUN" >/dev/null
++CAT=$(call GET /vendor/categories '' "$X" | json "d['categories'][0]['id']")
++check "the category picker lists categories" "$(call GET /vendor/categories '' "$X" | json "len(d['categories']) > 3")" True
++NEW="{\"name\":\"Ankara fabric $RUN\",\"categoryId\":\"$CAT\",\"description\":\"Soft cotton Ankara fabric, six yards, bright colours that last.\",\"variants\":[{\"variantName\":\"6 yards\",\"sku\":\"ANK-6\",\"price\":1500000,\"stock\":10},{\"variantName\":\"12 yards\",\"price\":2800000,\"compareAtPrice\":3200000,\"stock\":4}]}"
++check "a shop that isn't approved can't add products" "$(status_of POST /vendor/products "$NEW" "$Z")" 403
++check "...but can look at its (empty) list" "$(call GET /vendor/products '' "$Z" | json "len(d['items'])")" 0
++check "products need a vendor sign-in" "$(status_of GET /vendor/products)" 401
++check "...a staff sign-in doesn't count" "$(status_of GET /vendor/products '' "$GM")" 401
++
++echo "== creating a product =="
++check "a product needs at least one option" "$(status_of POST /vendor/products "{\"name\":\"Thing\",\"categoryId\":\"$CAT\",\"variants\":[]}" "$X")" 400
++check "a price of zero is refused" "$(status_of POST /vendor/products "{\"name\":\"Thing\",\"categoryId\":\"$CAT\",\"variants\":[{\"price\":0}]}" "$X")" 400
++check "a 'was' price below the price is refused" "$(status_of POST /vendor/products "{\"name\":\"Thing\",\"categoryId\":\"$CAT\",\"variants\":[{\"price\":5000,\"compareAtPrice\":4000}]}" "$X")" 400
++check "an unknown category is refused" "$(status_of POST /vendor/products "{\"name\":\"Thing\",\"categoryId\":\"00000000-0000-4000-8000-000000000000\",\"variants\":[{\"price\":5000}]}" "$X")" 400
++check "a SKU with spaces is refused" "$(status_of POST /vendor/products "{\"name\":\"Thing\",\"categoryId\":\"$CAT\",\"variants\":[{\"price\":5000,\"sku\":\"a b\"}]}" "$X")" 400
++check "a one-letter name is refused" "$(status_of POST /vendor/products "{\"name\":\"T\",\"categoryId\":\"$CAT\",\"variants\":[{\"price\":5000}]}" "$X")" 400
++P=$(call POST /vendor/products "$NEW" "$X")
++PID=$(echo "$P" | json "d['id']"); SLUG=$(echo "$P" | json "d['slug']")
++V1=$(echo "$P" | json "d['variants'][0]['id']"); V2=$(echo "$P" | json "d['variants'][1]['id']")
++check "a new product starts as a draft" "$(echo "$P" | json "d['status']")" draft
++check "...hidden from shoppers" "$(echo "$P" | json "d['isVisible'], d['isLive']")" "False False"
++check "...with both options and their stock" "$(echo "$P" | json "[v['stock'] for v in d['variants']]")" "[10, 4]"
++check "...prices in kobo, with the 'was' price kept" "$(echo "$P" | json "[d['variants'][1]['price'], d['variants'][1]['compareAtPrice']]")" "[2800000, 3200000]"
++check "...the first option is the default" "$(echo "$P" | json "[v['isDefault'] for v in d['variants']]")" "[True, False]"
++check "...SKUs carry the shop's code" "$(echo "$P" | json "d['variants'][0]['sku'].startswith('V') and d['variants'][0]['sku'].endswith('-ANK-6')")" True
++check "...and belong to this shop" "$(sql "select vendor_id = '$VX' from products where id = '$PID'")" t
++check "...with the 'from' price following the default option" "$(sql "select base_price from products where id = '$PID'")" 15000.00
++check "a shop can't reuse its own SKU" "$(status_of POST /vendor/products "$NEW" "$X")" 409
++PY=$(call POST /vendor/products "$NEW" "$Y")
++check "another shop can use the same SKU (they are told apart)" "$(echo "$PY" | json "d['variants'][0]['sku']")" "$(echo "$P" | json "d['variants'][0]['sku']" | sed "s/^V[0-9A-F]*-/V$(echo "$VY" | tr -d - | cut -c1-6 | tr a-f A-F)-/")"
++PYID=$(echo "$PY" | json "d['id']")
++
++echo "== one shop can't touch another's products =="
++check "the list only shows the shop's own" "$(call GET /vendor/products '' "$Y" | json "[p['id'] for p in d['items']] == ['$PYID']")" True
++check "another shop can't open it" "$(status_of GET "/vendor/products/$PID" '' "$Y")" 404
++check "...edit it" "$(status_of PATCH "/vendor/products/$PID" '{"name":"Hijacked product"}' "$Y")" 404
++check "...delete it" "$(status_of DELETE "/vendor/products/$PID" '' "$Y")" 404
++check "...submit it" "$(status_of POST "/vendor/products/$PID/submit" '' "$Y")" 404
++check "...change its price" "$(status_of PATCH "/vendor/products/$PID/variants/$V1" '{"price":1}' "$Y")" 404
++check "...change its stock" "$(status_of PUT "/vendor/products/$PID/variants/$V1/stock" '{"quantity":0}' "$Y")" 404
++check "...add a photo" "$(photo "$Y" "$PID" "$JARS/photo1.png" | tail -1)" 404
++check "...or use its option under their own product" "$(status_of PATCH "/vendor/products/$PYID/variants/$V1" '{"price":1}' "$Y")" 404
++check "the product is untouched" "$(sql "select name || ' ' || (select price from product_variants where id = '$V1') from products where id = '$PID'")" "Ankara fabric $RUN 15000.00"
++check "staff can't use the vendor endpoints to edit it either" "$(status_of PATCH "/vendor/products/$PID" '{"name":"x2"}' "$GM")" 401
++
++echo "== editing =="
++check "an empty change is refused" "$(status_of PATCH "/vendor/products/$PID" '{}' "$X")" 400
++check "a vendor can't approve a product through an edit" "$(status_of PATCH "/vendor/products/$PID" '{"moderationStatus":"approved","isActive":true,"vendorId":"'"$VY"'"}' "$X")" 400
++call PATCH "/vendor/products/$PID" "{\"name\":\"Ankara fabric royal blue $RUN\",\"moderationStatus\":\"approved\",\"vendorId\":\"$VY\"}" "$X" >/dev/null
++check "...the extra fields are ignored" "$(sql "select moderation_status || ' ' || (vendor_id = '$VX') || ' ' || is_active from products where id = '$PID'")" "draft true false"
++check "...and the real change is saved" "$(call GET "/vendor/products/$PID" '' "$X" | json "d['name']")" "Ankara fabric royal blue $RUN"
++check "the product's link keeps working after a rename" "$(call GET "/vendor/products/$PID" '' "$X" | json "d['slug']")" "$SLUG"
++check "a bad return window is refused" "$(status_of PATCH "/vendor/products/$PID" '{"returnWindowHours":99999}' "$X")" 400
++check "key features are saved" "$(call PATCH "/vendor/products/$PID" '{"keyFeatures":["100% cotton","6 yards"]}' "$X" | json "d['keyFeatures']")" "['100% cotton', '6 yards']"
++
++echo "== options and stock =="
++check "stock can't be negative" "$(status_of PUT "/vendor/products/$PID/variants/$V1/stock" '{"quantity":-1}' "$X")" 400
++check "stock is set to the counted number" "$(call PUT "/vendor/products/$PID/variants/$V1/stock" '{"quantity":25}' "$X" | json "d['variants'][0]['stock']")" 25
++check "the other option's stock is untouched" "$(call GET "/vendor/products/$PID" '' "$X" | json "d['variants'][1]['stock']")" 4
++check "a third option can be added" "$(call POST "/vendor/products/$PID/variants" '{"variantName":"3 yards","sku":"ANK-3","price":800000,"stock":7}' "$X" | json "len(d['variants'])")" 3
++check "...but not with a SKU already in use" "$(status_of POST "/vendor/products/$PID/variants" '{"variantName":"dup","sku":"ANK-3","price":900000}' "$X")" 409
++check "a 'was' price must be higher than the price" "$(status_of PATCH "/vendor/products/$PID/variants/$V1" '{"compareAtPrice":1000000}' "$X")" 400
++check "an option can be switched off" "$(call PATCH "/vendor/products/$PID/variants/$V2" '{"isActive":false}' "$X" | json "d['variants'][1]['isActive']")" False
++check "...and back on" "$(call PATCH "/vendor/products/$PID/variants/$V2" '{"isActive":true}' "$X" | json "d['variants'][1]['isActive']")" True
++check "the default option can change" "$(call PATCH "/vendor/products/$PID/variants/$V2" '{"isDefault":true}' "$X" | json "[v['isDefault'] for v in d['variants']]")" "[False, True, False]"
++check "...and the 'from' price follows it" "$(sql "select base_price from products where id = '$PID'")" 28000.00
++call PATCH "/vendor/products/$PID/variants/$V1" '{"isDefault":true}' "$X" >/dev/null
++
++echo "== photos and sending for review =="
++check "an unfinished product can't be submitted" "$(status_of POST "/vendor/products/$PID/submit" '' "$X")" 400
++check "...and it says what's missing" "$(call POST "/vendor/products/$PID/submit" '' "$X" | json "d['missing']")" "['At least one photo']"
++check "a program renamed .png is refused" "$(photo "$X" "$PID" "$JARS/evil.png" | tail -1)" 400
++check "a photo uploads" "$(photo "$X" "$PID" "$JARS/photo1.png" | tail -1)" 201
++check "...and becomes the card photo" "$(sql "select image_url is not null from products where id = '$PID'")" t
++PHOTO2=$(photo "$X" "$PID" "$JARS/photo2.png" | head -1 | json "d['photos'][1]['id']")
++check "a second photo uploads" "$(call GET "/vendor/products/$PID" '' "$X" | json "len(d['photos'])")" 2
++check "a photo can be removed" "$(call DELETE "/vendor/products/$PID/photos/$PHOTO2" '' "$X" | json "len(d['photos'])")" 1
++check "a short description blocks submitting" "$(call PATCH "/vendor/products/$PID" '{"description":"Too short"}' "$X" | json "d['missing']")" "['A description (at least 20 characters)']"
++call PATCH "/vendor/products/$PID" '{"description":"Soft cotton Ankara fabric, six yards, bright colours that last."}' "$X" >/dev/null
++check "the finished product is submitted for review" "$(call POST "/vendor/products/$PID/submit" '' "$X" | json "d['status']")" pending_review
++check "...once only" "$(status_of POST "/vendor/products/$PID/submit" '' "$X")" 409
++check "a product waiting for review can't be shown by the vendor" "$(status_of PATCH "/vendor/products/$PID/visibility" '{"visible":true}' "$X")" 409
++check "shoppers can't see it" "$(visible "$SLUG")" 404
++check "...or find it in search" "$(listed Ankara "$SLUG")" False
++
++echo "== staff review =="
++check "branch managers can't see the review queue" "$(status_of GET "/admin/vendor-products?status=pending_review" '' "$AISHA")" 403
++check "...or approve" "$(status_of POST "/admin/vendor-products/$PID/approve" '' "$AISHA")" 403
++check "shoppers' accounts can't either" "$(status_of GET /admin/vendor-products '' "$(signin_ada)")" 401
++QUEUE=$(call GET "/admin/vendor-products?status=pending_review" '' "$GM")
++check "the main admin sees it in the queue" "$(echo "$QUEUE" | json "'$PID' in [p['id'] for p in d['items']]")" True
++check "...with the shop's name" "$(echo "$QUEUE" | json "[p['vendor']['name'] for p in d['items'] if p['id']=='$PID'][0]")" "Ankara House $RUN"
++check "...but the other shop's draft isn't in the queue" "$(echo "$QUEUE" | json "'$PYID' in [p['id'] for p in d['items']]")" False
++check "the count of waiting products is shown" "$(echo "$QUEUE" | json "d['counts']['pending_review'] >= 1")" True
++check "a rejection needs a real reason" "$(status_of POST "/admin/vendor-products/$PID/reject" '{"reason":"no"}' "$GM")" 400
++check "staff send it back with a reason" "$(call POST "/admin/vendor-products/$PID/reject" '{"reason":"Photo is too dark to see the fabric."}' "$GM" | json "d['status']")" rejected
++check "the vendor sees why" "$(call GET "/vendor/products/$PID" '' "$X" | json "d['rejectionReason']")" "Photo is too dark to see the fabric."
++check "a rejected product can't be approved without a new submission" "$(status_of POST "/admin/vendor-products/$PID/approve" '' "$GM")" 409
++check "the vendor fixes it (swaps the photo)" "$(photo "$X" "$PID" "$JARS/photo2.png" | tail -1)" 201
++check "...and sends it again" "$(call POST "/vendor/products/$PID/submit" '' "$X" | json "d['status']")" pending_review
++PENDING2=$(call POST /vendor/products "{\"name\":\"Second thing $RUN\",\"categoryId\":\"$CAT\",\"description\":\"Another fabric with enough words in the description.\",\"variants\":[{\"price\":500000,\"stock\":3}]}" "$X" | json "d['id']")
++photo "$X" "$PENDING2" "$JARS/photo1.png" >/dev/null; call POST "/vendor/products/$PENDING2/submit" '' "$X" >/dev/null
++check "the admin 'on website' switch refuses a product that isn't approved" "$(status_of PATCH "/admin/products/$PENDING2" '{"onWebsite":true}' "$GM")" 409
++check "staff approve it" "$(call POST "/admin/vendor-products/$PID/approve" '' "$GM" | json "d['status']")" approved
++check "...and it is switched on" "$(call GET "/vendor/products/$PID" '' "$X" | json "d['isVisible']")" True
++check "...but shoppers still can't see it while the marketplace is closed" "$(visible "$SLUG")" 404
++check "an approved product can't be approved twice" "$(status_of POST "/admin/vendor-products/$PID/approve" '' "$GM")" 409
++check "the vendor sees it isn't live yet" "$(call GET "/vendor/products/$PID" '' "$X" | json "d['isLive']")" False
++
++echo "== opening the marketplace =="
++check "the marketplace starts closed" "$(call GET /admin/marketplace '' "$GM" | json "d['live']")" False
++check "branch managers can't open it" "$(status_of PUT /admin/marketplace '{"live":true}' "$AISHA")" 403
++sql "insert into inventory (branch_id, product_variant_id, quantity_available) select id, '$V1', 50 from branches where is_active" >/dev/null
++check "checkout won't sell it while the marketplace is closed" "$(quote_available "$V1")" False
++check "the main admin opens it" "$(call PUT /admin/marketplace '{"live":true}' "$GM" | json "d['live']")" True
++check "shoppers can now see the approved product" "$(visible "$SLUG")" 200
++check "...find it in search" "$(listed Ankara "$SLUG")" True
++check "...and checkout can sell it" "$(quote_available "$V1")" True
++check "the vendor sees it is live" "$(call GET "/vendor/products/$PID" '' "$X" | json "d['isLive']")" True
++check "an unapproved product is still hidden" "$(call GET "/vendor/products/$PENDING2" '' "$X" | json "d['isLive']")" False
++check "a draft from the other shop is hidden too" "$(visible "$(call GET "/vendor/products/$PYID" '' "$Y" | json "d['slug']")")" 404
++check "the store's own products never stopped" "$(visible "$HOUSE")" 200
++
++echo "== hiding and showing =="
++check "the vendor hides an approved product" "$(call PATCH "/vendor/products/$PID/visibility" '{"visible":false}' "$X" | json "d['isLive']")" False
++check "...shoppers can't see it" "$(visible "$SLUG")" 404
++check "...and checkout won't sell it" "$(quote_available "$V1")" False
++check "the vendor shows it again" "$(call PATCH "/vendor/products/$PID/visibility" '{"visible":true}' "$X" | json "d['isLive']")" True
++check "...shoppers see it again" "$(visible "$SLUG")" 200
++
++echo "== changes after approval =="
++check "a price change doesn't need a new review" "$(call PATCH "/vendor/products/$PID/variants/$V1" '{"price":1400000}' "$X" | json "d['status'], d['isLive']")" "approved True"
++check "...and takes effect straight away" "$(sql "select price from product_variants where id = '$V1'")" 14000.00
++check "a stock change doesn't either" "$(call PUT "/vendor/products/$PID/variants/$V1/stock" '{"quantity":30}' "$X" | json "d['status']")" approved
++check "changing what shoppers read sends it back to review" "$(call PATCH "/vendor/products/$PID" '{"description":"Soft cotton Ankara fabric, now with a gold border and wider width."}' "$X" | json "d['status'], d['isLive']")" "pending_review False"
++check "...and takes it off sale meanwhile" "$(visible "$SLUG")" 404
++call POST "/admin/vendor-products/$PID/approve" '' "$GM" >/dev/null
++check "renaming an option does too" "$(call PATCH "/vendor/products/$PID/variants/$V1" '{"variantName":"6 yards (wide)"}' "$X" | json "d['status']")" pending_review
++call POST "/admin/vendor-products/$PID/approve" '' "$GM" >/dev/null
++check "removing the only photo does too" "$(call GET "/vendor/products/$PID" '' "$X" | json "len(d['photos'])")" 2
++for photo_id in $(call GET "/vendor/products/$PID" '' "$X" | json "' '.join(p['id'] for p in d['photos'])"); do
++  last=$(call DELETE "/vendor/products/$PID/photos/$photo_id" '' "$X")
++done
++check "...with no photos left it needs review again" "$(echo "$last" | json "d['status'], len(d['photos'])")" "pending_review 0"
++photo "$X" "$PID" "$JARS/photo1.png" >/dev/null
++call POST "/admin/vendor-products/$PID/approve" '' "$GM" >/dev/null
++check "approved again with a new photo" "$(visible "$SLUG")" 200
++check "staff can take down an approved product" "$(call POST "/admin/vendor-products/$PID/reject" '{"reason":"This listing breaks our rules on counterfeit goods."}' "$GM" | json "d['status'], d['isLive']")" "rejected False"
++check "...it's gone from the shop at once" "$(visible "$SLUG")" 404
++call POST "/vendor/products/$PID/submit" '' "$X" >/dev/null
++call POST "/admin/vendor-products/$PID/approve" '' "$GM" >/dev/null
++check "...and back after another review" "$(visible "$SLUG")" 200
++
++echo "== suspending a shop =="
++check "suspending a shop hides all its products at once" "$(call POST "/admin/vendors/$VX/suspend" '{"reason":"Selling items we do not allow."}' "$GM" >/dev/null; visible "$SLUG")" 404
++check "...and checkout won't sell them" "$(quote_available "$V1")" False
++check "...the other shop's products aren't affected" "$(sql "select count(*) from vendors where id = '$VY' and status = 'approved'")" 1
++check "reinstating the shop brings them back" "$(call POST "/admin/vendors/$VX/reinstate" '' "$GM" >/dev/null; visible "$SLUG")" 200
++check "...with nothing to republish" "$(quote_available "$V1")" True
++check "suspension signed the shop's owner out" "$(status_of GET /vendor/products '' "$X")" 401
++call POST /vendor/auth/sign-in "{\"email\":\"shop.x.$RUN@example.test\",\"password\":\"$PW\"}" "$X" >/dev/null
++check "...and they sign back in to find their products as they were" "$(call GET /vendor/products '' "$X" | json "len(d['items']) >= 2")" True
++
++echo "== closing the marketplace =="
++check "closing it hides every vendor product" "$(call PUT /admin/marketplace '{"live":false}' "$GM" >/dev/null; visible "$SLUG")" 404
++check "...but not the store's own" "$(visible "$HOUSE")" 200
++call PUT /admin/marketplace '{"live":true}' "$GM" >/dev/null
++check "opening it again restores them" "$(visible "$SLUG")" 200
++
++echo "== deleting a product =="
++check "the vendor deletes a product" "$(call DELETE "/vendor/products/$PID" '' "$X" | json "d['ok']")" True
++check "...it's gone from their list" "$(call GET /vendor/products '' "$X" | json "'$PID' in [p['id'] for p in d['items']]")" False
++check "...and can't be opened" "$(status_of GET "/vendor/products/$PID" '' "$X")" 404
++check "...or seen by shoppers" "$(visible "$SLUG")" 404
++check "...but the record is kept for past orders" "$(sql "select archived_at is not null from products where id = '$PID'")" t
++
++call PUT /admin/marketplace '{"live":false}' "$GM" >/dev/null
++check "the store's own products are on sale at the end" "$(visible "$HOUSE")" 200
++echo "All $pass vendor catalogue checks passed."
+-- 
+2.43.0
+
