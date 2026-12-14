@@ -1,0 +1,194 @@
+.columns {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+}
+.list {
+  flex: 1;
+  padding: var(--space-4);
+}
+.edit {
+  flex: 0 0 400px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 60px;
+  padding: 0 var(--space-6) 0 var(--space-2);
+  border-radius: var(--radius-md);
+}
+.row:hover {
+  background: var(--color-bg-page);
+}
+.selected,
+.selected:hover {
+  background: var(--color-bg-brand-subtle);
+}
+.dragging {
+  opacity: 0.4;
+}
+.grip {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  cursor: grab;
+}
+.pick {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.photo {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 20px;
+  background: var(--color-bg-surface);
+  object-fit: contain;
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.text strong {
+  font: 500 14px/20px var(--font-body);
+}
+.text span {
+  font: 400 12px/16px var(--font-body);
+  color: var(--color-text-tertiary);
+}
+.state {
+  width: 56px;
+  font: 400 12px/16px var(--font-body);
+  color: var(--color-text-tertiary);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.label {
+  font: 600 14px/20px var(--font-body);
+}
+.image {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.image img,
+.image > span {
+  width: 64px;
+  height: 64px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 32px;
+  background: var(--color-bg-surface);
+  object-fit: contain;
+}
+.link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-brand);
+  cursor: pointer;
+}
+.link:hover {
+  text-decoration: underline;
+}
+.subGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  font: 500 14px/20px var(--font-body);
+}
+.chip button {
+  display: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.chip:hover button,
+.chip button:focus-visible {
+  display: grid;
+}
+.chip button svg {
+  width: 12px;
+  height: 12px;
+}
+.add {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 12px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-full);
+  background: none;
+  font: 500 12px/16px var(--font-body);
+  color: var(--color-text-brand);
+  cursor: pointer;
+}
+.add svg {
+  width: 14px;
+  height: 14px;
+}
+.newChip {
+  height: 36px;
+  width: 180px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border-focus);
+  border-radius: var(--radius-full);
+  font: 500 14px/20px var(--font-body);
+  outline: none;
+}
+.fine {
+  font: 400 12px/16px var(--font-body);
+  color: var(--color-text-tertiary);
+}
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.delete {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-error);
+  cursor: pointer;
+}

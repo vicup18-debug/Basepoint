@@ -1,0 +1,51 @@
+/* "Empty state" from the Empty: cart / saved items / orders frames: white card, 80px icon disc. */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 56px var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  text-align: center;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.icon svg {
+  width: 34px;
+  height: 34px;
+}
+.title {
+  font: 700 22px/30px var(--font-heading);
+}
+.text {
+  max-width: 480px;
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: 6px;
+}
+/* "Search: no results": a slightly smaller disc and tighter padding. */
+.compact {
+  padding: var(--space-12) var(--space-6);
+}
+.compact .icon {
+  width: 72px;
+  height: 72px;
+}
+.compact .icon svg {
+  width: 30px;
+  height: 30px;
+}

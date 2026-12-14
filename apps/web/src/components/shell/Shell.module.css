@@ -1,0 +1,573 @@
+/* Layout from the Figma "Home" frame: 248px sidebar, main column, full-width footer. */
+.app {
+  --sidebar-width: 248px;
+  display: flex;
+  align-items: stretch;
+  min-height: 980px;
+}
+
+.main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: 20px var(--space-8) var(--space-12);
+}
+
+/* ---------- Sidebar ---------- */
+/* The column carries the white background and border down to the footer; the nav inside sticks. */
+.sidebarColumn {
+  flex-shrink: 0;
+  border-right: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+.sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 248px;
+  height: 100vh;
+  max-height: 100vh;
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg-surface);
+  transition: width 160ms ease;
+}
+.logoArea {
+  padding: var(--space-1) 0 var(--space-6) var(--space-2);
+}
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font: 600 14px/20px var(--font-body);
+}
+.navItem svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+.navItem:hover {
+  background: var(--color-bg-subtle);
+}
+.navItemActive,
+.navItemActive:hover {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.navLabel {
+  flex: 1;
+  min-width: 0;
+}
+.navCount {
+  padding: 1px 7px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-brand);
+  font: 500 12px/16px var(--font-body);
+}
+.divider {
+  padding: var(--space-3) 0;
+}
+.divider::before {
+  content: "";
+  display: block;
+  height: 1px;
+  background: var(--color-border-subtle);
+}
+.sectionHeading {
+  padding: 0 0 6px var(--space-3);
+  color: var(--color-text-tertiary);
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.categoryItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 40px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-md);
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.categoryItem:hover {
+  background: var(--color-bg-subtle);
+}
+.categoryItemActive,
+.categoryItemActive:hover {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+  font-weight: 600;
+}
+.thumb {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+  object-fit: contain;
+}
+.spacer {
+  flex: 1;
+  min-height: var(--space-6);
+}
+.sidebarFooter {
+  display: flex;
+  gap: 14px;
+  padding-left: var(--space-3);
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+.sidebarFooter a:hover {
+  color: var(--color-text-brand);
+}
+
+/* Collapsed sidebar (desktop menu toggle): icons only, 80px. */
+.collapsed {
+  --sidebar-width: 80px;
+}
+.collapsed .sidebar {
+  width: 80px;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+.collapsed .navLabel,
+.collapsed .categoryLabel,
+.collapsed .sectionHeading,
+.collapsed .sidebarFooter,
+.collapsed .logoHorizontal {
+  display: none;
+}
+.collapsed .navItem,
+.collapsed .categoryItem {
+  justify-content: center;
+  padding: 0;
+}
+/* Collapsed, the Orders count becomes a red dot on the icon ("Product page (sidebar collapsed)"). */
+.collapsed .navItem {
+  position: relative;
+}
+.collapsed .navCount {
+  position: absolute;
+  top: 9px;
+  left: calc(50% + 4px);
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  overflow: hidden;
+  font-size: 0;
+}
+.logoMark {
+  display: none;
+}
+.collapsed .logoMark {
+  display: block;
+}
+.collapsed .logoArea {
+  padding-left: 0;
+}
+
+/* ---------- Top bar ---------- */
+.topBar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: 76px;
+  padding: 0 var(--space-8);
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+.iconButton {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.iconButton svg {
+  width: 20px;
+  height: 20px;
+}
+.iconButton:hover {
+  background: var(--color-bg-muted);
+}
+.deliverTo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px 6px 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.deliverTo:hover .deliverValue {
+  color: var(--color-text-brand);
+}
+.pinCircle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.pinCircle svg {
+  width: 16px;
+  height: 16px;
+}
+.deliverText {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+.deliverLabel {
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+.deliverValue {
+  color: var(--color-text-primary);
+  font: 600 14px/20px var(--font-body);
+}
+.chevron {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-primary);
+}
+.cartButton {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+}
+.cartButton svg {
+  width: 24px;
+  height: 24px;
+}
+.cartCount {
+  position: absolute;
+  top: 3px;
+  left: 24px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-brand);
+  font: 500 12px/18px var(--font-body);
+  text-align: center;
+}
+.account {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-primary);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+  font: 600 14px/20px var(--font-body);
+}
+
+.signIn {
+  flex-shrink: 0;
+}
+.account {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.account:focus-visible {
+  outline: none;
+  border-radius: var(--radius-full);
+  box-shadow: var(--focus-ring);
+}
+
+/* Popovers: delivery address picker and account menu. */
+.popoverAnchor {
+  position: relative;
+  flex-shrink: 0;
+}
+.popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 300px;
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-large);
+}
+.popoverRight {
+  left: auto;
+  right: 0;
+  width: 220px;
+}
+.popoverTitle {
+  padding: var(--space-1) var(--space-2) var(--space-2);
+  color: var(--color-text-tertiary);
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.popoverNote {
+  padding: var(--space-2);
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.addressOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+.addressOption:hover {
+  background: var(--color-bg-subtle);
+}
+.addressOption svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-text-brand);
+}
+.addressText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}
+.addressText strong {
+  color: var(--color-text-primary);
+  font: 600 14px/20px var(--font-body);
+}
+.popoverLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  padding: 10px var(--space-2);
+  border-top: 1px solid var(--color-border-subtle);
+  color: var(--color-text-brand);
+  font: 600 14px/20px var(--font-body);
+}
+.popoverLink svg {
+  width: 18px;
+  height: 18px;
+}
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 10px var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-primary);
+  font: 600 14px/20px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.menuItem:hover {
+  background: var(--color-bg-subtle);
+}
+.menuItem svg {
+  width: 18px;
+  height: 18px;
+}
+.signOut {
+  border-top: 1px solid var(--color-border-subtle);
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  color: var(--color-text-error);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: var(--space-12) var(--space-12) 28px;
+  background: var(--color-bg-footer);
+}
+.footerColumns {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-10);
+}
+.footerColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: var(--color-text-primary);
+  font: 400 14px/20px var(--font-body);
+}
+.footerColumn a:hover {
+  color: var(--color-text-brand);
+  text-decoration: underline;
+}
+.footerStore {
+  gap: var(--space-3);
+}
+.footerHeading {
+  color: var(--color-text-brand);
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.footerTagline {
+  color: var(--color-text-brand);
+  font: 600 14px/20px var(--font-body);
+}
+.footerFact {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 400 12px/16px var(--font-body);
+}
+.footerFact svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-text-brand);
+}
+.footerLogo {
+  mix-blend-mode: multiply;
+}
+.footerDivider {
+  height: 1px;
+  background: var(--color-border-brand);
+  opacity: 0.15;
+}
+.footerBottom {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}
+.footerLegal {
+  display: flex;
+  gap: var(--space-5);
+}
+
+/* ---------- Responsive ---------- */
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .app {
+    --sidebar-width: 0px;
+  }
+  .sidebarColumn {
+    border: 0;
+  }
+  .sidebar {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 50;
+    width: 280px;
+    transform: translateX(-100%);
+    transition: transform 200ms ease;
+    box-shadow: var(--shadow-large);
+  }
+  .sidebarOpen .sidebar {
+    transform: none;
+  }
+  .sidebarOpen .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    background: var(--color-bg-overlay);
+  }
+  /* The desktop collapse doesn't apply to the mobile drawer. */
+  .collapsed .sidebar {
+    width: 280px;
+    padding: var(--space-6) var(--space-4);
+  }
+  .collapsed .navLabel,
+  .collapsed .categoryLabel,
+  .collapsed .sectionHeading,
+  .collapsed .sidebarFooter,
+  .collapsed .logoHorizontal {
+    display: revert;
+  }
+  .collapsed .logoMark {
+    display: none;
+  }
+  .topBar {
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
+  .deliverText,
+  .deliverTo .chevron {
+    display: none;
+  }
+  .content {
+    padding: var(--space-4) var(--space-4) var(--space-10);
+  }
+  .footer {
+    padding: var(--space-10) var(--space-4) var(--space-6);
+  }
+  .footerColumns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-8) var(--space-4);
+  }
+}
+
+@media (max-width: 599px) {
+  .account .chevron,
+  .deliverTo {
+    display: none;
+  }
+  .footerColumns {
+    grid-template-columns: 1fr;
+  }
+  .footerBottom {
+    flex-direction: column;
+  }
+}

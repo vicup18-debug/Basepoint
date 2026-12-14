@@ -1,0 +1,80 @@
+/* "Order confirmed": a 640px card centred in the content, 48px from the top bar. */
+.wrap {
+  display: flex;
+  justify-content: center;
+  padding: 28px 0 var(--space-6);
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: min(640px, 100%);
+  padding: var(--space-10);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.success {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--color-bg-success-subtle);
+  color: var(--color-text-success);
+}
+.success svg {
+  width: 30px;
+  height: 30px;
+}
+.title {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.25px;
+}
+.text {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+.details > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  font: 400 14px/20px var(--font-body);
+}
+.details dt {
+  color: var(--color-text-secondary);
+}
+.details dd {
+  margin: 0;
+  font-weight: 500;
+  text-align: right;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+@media (max-width: 599px) {
+  .card {
+    padding: var(--space-6) var(--space-4);
+  }
+  .title {
+    font-size: 22px;
+    line-height: 30px;
+  }
+}

@@ -1,0 +1,32 @@
+.todo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.todo li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.todo a {
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-brand);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-border-strong);
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: var(--space-4);
+}
+.stats dt {
+  color: var(--color-text-secondary);
+}
+.stats dd {
+  margin: 0;
+  font: 700 28px/36px var(--font-heading);
+}

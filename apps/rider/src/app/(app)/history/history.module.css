@@ -1,0 +1,160 @@
+/* "Rider: History" */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px var(--space-6);
+}
+.title {
+  font: 800 36px/44px var(--font-heading);
+  letter-spacing: -0.5px;
+}
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: 12px;
+  background: var(--color-bg-subtle);
+}
+.tab {
+  flex: 1;
+  padding: 9px 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--color-text-secondary);
+  font-weight: 600;
+  cursor: pointer;
+}
+.tabOn {
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-small);
+}
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.summary > p,
+.summary span {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  line-height: 16px;
+}
+.figures {
+  display: flex;
+  gap: var(--space-3);
+}
+.figures p {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.figures strong {
+  font: 700 22px/30px var(--font-heading);
+  white-space: nowrap;
+}
+.collected {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-success-subtle);
+}
+.collectedIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 20px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-success);
+}
+.collectedIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.collected div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.collected strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.collected span {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.list {
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px 0;
+}
+.row + .row {
+  border-top: 1px solid var(--color-border-subtle);
+}
+.tick {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  background: var(--color-bg-success-subtle);
+  color: var(--color-text-success);
+}
+.tick svg {
+  width: 16px;
+  height: 16px;
+}
+.rowText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.rowText strong {
+  font-weight: 600;
+}
+.rowText span {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: pre;
+}
+.amount {
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+}
+.amountCollected {
+  color: var(--color-text-success);
+}
+.empty {
+  padding: var(--space-6) 0;
+  color: var(--color-text-tertiary);
+  text-align: center;
+}

@@ -1,0 +1,257 @@
+/* "Order tracking": 704px progress column, 400px items column, 24px between. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-1);
+}
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.breadcrumb {
+  display: flex;
+  gap: 6px;
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+.breadcrumb a:hover {
+  color: var(--color-text-brand);
+  text-decoration: underline;
+}
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.title {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.25px;
+}
+.sub {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 704fr) minmax(0, 400fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.cardTitle {
+  font: 600 16px/24px var(--font-body);
+}
+.eta {
+  color: var(--color-text-brand);
+  font: 500 14px/20px var(--font-body);
+}
+
+/* Rider / pickup card */
+.person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.avatar svg {
+  width: 20px;
+  height: 20px;
+}
+.personText {
+  flex: 1;
+  min-width: 0;
+}
+.personTitle {
+  font: 500 16px/24px var(--font-body);
+}
+.personSub {
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}
+
+/* Items */
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.items li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.photo {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.itemText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.itemName {
+  font: 500 14px/20px var(--font-body);
+}
+a.itemName:hover {
+  color: var(--color-text-brand);
+}
+.itemMeta {
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}
+.itemPrice {
+  font: 600 14px/20px var(--font-body);
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border-subtle);
+}
+.rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font: 400 14px/20px var(--font-body);
+}
+.rows dt {
+  color: var(--color-text-secondary);
+}
+.rows dd {
+  margin: 0;
+  font-weight: 600;
+}
+.rows dd.saving {
+  color: var(--color-text-success);
+}
+.rows > .totalRow {
+  font: 600 16px/24px var(--font-body);
+}
+.rows > .totalRow dt {
+  color: var(--color-text-primary);
+}
+.rows > .totalRow dd {
+  font-weight: 700;
+}
+.note {
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+
+/* Actions */
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.help {
+  color: var(--color-text-brand);
+  font: 600 14px/20px var(--font-body);
+}
+.help:hover {
+  text-decoration: underline;
+}
+.cancel {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: 500 12px/16px var(--font-body);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.cancelNote {
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+.error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-error);
+  font: 400 12px/16px var(--font-body);
+}
+.error svg {
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+/* Cancel confirmation (not in the design; uses the dialog pattern) */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.confirmText {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 1023px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 599px) {
+  .person {
+    flex-wrap: wrap;
+  }
+}

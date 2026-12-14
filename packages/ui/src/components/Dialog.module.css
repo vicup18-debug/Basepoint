@@ -1,0 +1,56 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: var(--space-6) var(--space-4);
+  overflow-y: auto;
+  background: var(--color-bg-overlay);
+}
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-8) 36px;
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-medium);
+}
+.centered {
+  align-items: center;
+  text-align: center;
+}
+.centered > * {
+  width: 100%;
+}
+.close {
+  position: absolute;
+  top: var(--space-5);
+  right: var(--space-5);
+  display: grid;
+  place-items: center;
+  width: 36px !important;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.close svg {
+  width: 18px;
+  height: 18px;
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: var(--space-6) var(--space-5);
+  }
+}

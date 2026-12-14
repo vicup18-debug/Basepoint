@@ -1,0 +1,60 @@
+/* "Rider: Collect at branch" */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 2px var(--space-4) var(--space-6);
+}
+.packer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 22px var(--space-4);
+  border-radius: 20px;
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+  text-align: center;
+}
+.overline {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 16px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.number {
+  font: 800 48px/56px var(--font-heading);
+  letter-spacing: -1px;
+}
+.who {
+  color: rgba(255, 255, 255, 0.85);
+}
+.check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: var(--space-4) 18px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.checkHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  width: 100%;
+  padding: 0;
+}
+.checkHead span:first-child {
+  flex: 1;
+  font: 700 18px/26px var(--font-heading);
+}
+.hint {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  text-align: center;
+}

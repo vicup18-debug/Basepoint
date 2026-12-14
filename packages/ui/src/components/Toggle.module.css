@@ -1,0 +1,53 @@
+.toggle {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+}
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.input:disabled {
+  cursor: not-allowed;
+}
+.track {
+  width: 44px;
+  height: 24px;
+  padding: 2px;
+  border-radius: 12px;
+  background: var(--color-border-strong);
+  transition: background-color 150ms ease;
+}
+.knob {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-small);
+  transition: transform 150ms ease;
+}
+.input:checked + .track {
+  background: var(--color-bg-brand);
+}
+.input:checked + .track .knob {
+  transform: translateX(20px);
+}
+.input:focus-visible + .track {
+  box-shadow: var(--focus-ring);
+}
+.input:disabled + .track {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .knob {
+    transition: none;
+  }
+}

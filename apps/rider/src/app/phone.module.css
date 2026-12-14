@@ -1,0 +1,11 @@
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 480px;
+  min-height: 100dvh;
+  margin: 0 auto;
+  background: var(--color-bg-surface);
+  overflow-x: hidden;
+}

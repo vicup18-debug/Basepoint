@@ -1,0 +1,32 @@
+/* Simple shopper pages (Saved items, Orders): 28px title with a count, 20px between blocks. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+}
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.title h1 {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.25px;
+}
+.count {
+  color: var(--color-text-tertiary);
+  font: 400 14px/20px var(--font-body);
+  white-space: nowrap;
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}

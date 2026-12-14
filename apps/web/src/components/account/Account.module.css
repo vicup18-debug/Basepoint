@@ -1,0 +1,421 @@
+/* "Account": blue profile summary, a 240px section menu and 864px of settings cards. */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  margin-top: var(--space-1);
+}
+
+/* Profile summary */
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-height: 120px;
+  padding: var(--space-6) 28px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--color-bg-surface);
+  color: var(--color-text-brand);
+  font: 700 22px/30px var(--font-heading);
+}
+.who {
+  flex: 1;
+  min-width: 0;
+}
+.name {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.25px;
+}
+.contact {
+  margin-top: var(--space-1);
+  opacity: 0.85;
+  font: 400 14px/20px var(--font-body);
+}
+.stats {
+  display: flex;
+  gap: var(--space-3);
+  margin: 0;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  height: 72px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-brand-hover);
+}
+.stat:hover {
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.stat dd {
+  margin: 0;
+  font: 700 22px/30px var(--font-heading);
+}
+.stat dt {
+  opacity: 0.85;
+  font: 400 12px/16px var(--font-body);
+  white-space: nowrap;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+/* Section menu */
+.nav {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 44px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  font: 500 14px/20px var(--font-body);
+}
+.navItem svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+.navItem:hover {
+  background: var(--color-bg-subtle);
+}
+.navItemActive {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.navItemActive svg {
+  color: var(--color-text-brand);
+}
+.navRule {
+  height: 1px;
+  margin: 0 0 var(--space-1);
+  border: 0;
+  background: var(--color-border-subtle);
+}
+.signOut {
+  align-self: flex-start;
+  height: 40px;
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-text-error);
+  font: 500 14px/20px var(--font-body);
+  cursor: pointer;
+}
+.signOut:hover {
+  text-decoration: underline;
+}
+
+/* Settings cards */
+.sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: var(--space-6) 28px;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  scroll-margin-top: 96px;
+}
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.cardTitle {
+  font: 700 18px/26px var(--font-heading);
+}
+.cardSub {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+.verified {
+  color: var(--color-text-success);
+}
+.link,
+.mutedLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/20px var(--font-body);
+  cursor: pointer;
+}
+.link {
+  color: var(--color-text-brand);
+}
+.mutedLink {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+.link:hover,
+.mutedLink:hover {
+  text-decoration: underline;
+}
+.grid .link {
+  font: 500 12px/16px var(--font-body);
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: 400 14px/20px var(--font-body);
+}
+.status svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.statusError {
+  color: var(--color-text-error);
+}
+.statusSuccess {
+  color: var(--color-text-success);
+}
+.empty {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+
+/* Addresses */
+.addresses {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.address {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 18px 20px;
+  border-radius: var(--radius-md);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
+}
+.addressDefault {
+  background: var(--color-bg-brand-subtle);
+  box-shadow: inset 0 0 0 1.5px var(--color-border-brand);
+}
+.addressTop {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.addressIcon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-brand);
+}
+.address:not(.addressDefault) .addressIcon {
+  background: var(--color-bg-subtle);
+}
+.addressIcon svg {
+  width: 18px;
+  height: 18px;
+}
+.addressName {
+  flex: 1;
+  font: 600 16px/24px var(--font-body);
+}
+.addressText {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.addressLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+/* Saved cards */
+.cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.cardRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.bankCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 280px;
+  height: 160px;
+  padding: 18px var(--space-5);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-card-dark);
+  color: var(--color-text-on-brand);
+}
+.bankCardTop,
+.bankCardBottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 400 12px/16px var(--font-body);
+}
+.bankCardTop span,
+.bankCardBottom span {
+  opacity: 0.8;
+}
+.bankCardTop strong {
+  font: italic 800 20px/26px var(--font-heading);
+  letter-spacing: 0.5px;
+}
+.bankCardNumber {
+  font: 600 18px/26px var(--font-body);
+  letter-spacing: 0.5px;
+}
+.removeCard {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-error);
+  font: 500 14px/20px var(--font-body);
+  cursor: pointer;
+}
+.removeCard:hover {
+  text-decoration: underline;
+}
+
+/* Notifications */
+.toggles {
+  margin: -6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.toggles li + li {
+  border-top: 1px solid var(--color-border-subtle);
+}
+.toggleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 15px 0;
+  cursor: pointer;
+}
+.toggleRow > span:first-child {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.toggleTitle {
+  font: 500 14px/20px var(--font-body);
+}
+.toggleText {
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}
+
+/* Dialogs (verify number, password, remove card) */
+.dialog,
+.dialogForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.dialog {
+  align-items: center;
+}
+.dialogText {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.dialogActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.devCode {
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nav {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+  .navRule {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .summary {
+    flex-wrap: wrap;
+    padding: var(--space-5);
+  }
+  .stats {
+    width: 100%;
+  }
+  .stat {
+    flex: 1;
+  }
+  .grid,
+  .addresses {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card {
+    padding: var(--space-5) var(--space-4);
+  }
+  .cardHead {
+    flex-wrap: wrap;
+  }
+}

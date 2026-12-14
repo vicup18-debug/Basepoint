@@ -1,0 +1,282 @@
+/* "Rider: My deliveries" and "Rider: Waiting for orders" */
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: calc(env(safe-area-inset-top) + 12px) 20px 50px;
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.greeting {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+}
+.avatar {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-brand);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.hello {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.hello span {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  line-height: 16px;
+}
+.hello h1 {
+  overflow: hidden;
+  font: 700 18px/26px var(--font-heading);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.duty {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 6px 6px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  cursor: pointer;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--color-status-online);
+}
+.dotOff {
+  background: rgba(255, 255, 255, 0.5);
+}
+.stats {
+  display: flex;
+  gap: 10px;
+}
+.stat {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  padding: var(--space-3) 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.stat strong {
+  font: 700 18px/26px var(--font-heading);
+  white-space: nowrap;
+}
+.stat span {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  margin-top: -29px;
+  padding: 18px var(--space-4) var(--space-4);
+  border-radius: 24px 24px 0 0;
+  background: var(--color-bg-page);
+}
+.sectionLabel {
+  padding-left: var(--space-1);
+  font: 700 18px/26px var(--font-heading);
+}
+
+/* Current delivery card */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: var(--space-4) 18px 18px;
+  border-radius: 20px;
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-small);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.cardHead > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.orderNumber {
+  font: 700 22px/30px var(--font-heading);
+}
+.muted {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+.route {
+  display: flex;
+  flex-direction: column;
+}
+.stop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.rail {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.railDot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+}
+.railDot svg {
+  width: 16px;
+  height: 16px;
+}
+.railDotBrand {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.railLine {
+  width: 2px;
+  height: 30px;
+  background: var(--color-border-default);
+}
+.stopText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+.stopText strong {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.upNext {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.upNextIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-bg-warning-subtle);
+  color: var(--color-text-warning);
+}
+.upNextIcon svg {
+  width: 20px;
+  height: 20px;
+}
+.upNextText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.upNextText strong {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 20px;
+}
+.upNextText span {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  line-height: 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.chevron {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-secondary);
+}
+
+/* Waiting / off duty */
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: 32px var(--space-6);
+  text-align: center;
+}
+.ring {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 48px;
+  background: var(--color-bg-brand-subtle);
+}
+.ringInner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 32px;
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.ringInner svg {
+  width: 28px;
+  height: 28px;
+}
+.ringOff {
+  background: var(--color-bg-subtle);
+}
+.ringOff .ringInner {
+  background: var(--color-text-disabled);
+}
+.empty h2 {
+  font: 700 18px/26px var(--font-heading);
+}
+.empty p {
+  color: var(--color-text-secondary);
+}

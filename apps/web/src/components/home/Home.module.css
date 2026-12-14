@@ -1,0 +1,335 @@
+.signedOut {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-9);
+  margin-top: var(--space-2);
+}
+.greeting {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.greetingTitle {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.25px;
+}
+.greetingSub {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+
+/* Active order banner */
+.order {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 18px var(--space-5);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.orderIcon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 22px;
+  background: var(--color-bg-brand-hover);
+}
+.orderIcon svg {
+  width: 22px;
+  height: 22px;
+}
+.orderText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.orderHeadline {
+  font: 600 16px/24px var(--font-body);
+}
+.orderDetail {
+  font: 400 12px/16px var(--font-body);
+}
+.progress {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.progress li {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.3);
+}
+.progress li.done {
+  background: #fff;
+}
+.trackButton {
+  flex-shrink: 0;
+}
+
+/* Promo tiles: "the Sidi Frame", blue with a red directional corner. */
+.promos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.promo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 140px;
+  overflow: hidden;
+  padding: 0 var(--space-5) 0 var(--space-6);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+  isolation: isolate;
+}
+.promoLight {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-primary);
+}
+.promoText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 190px;
+  flex-shrink: 0;
+  z-index: 1;
+}
+.promoEyebrow {
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.promoLight .promoEyebrow {
+  color: var(--color-text-brand);
+}
+.promoTitle {
+  font: 700 18px/26px var(--font-heading);
+}
+.promoLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-top: var(--space-1);
+  font: 600 14px/20px var(--font-body);
+}
+.promoLink svg {
+  width: 16px;
+  height: 16px;
+}
+.promoLight .promoLink {
+  color: var(--color-text-brand);
+}
+.promo:hover .promoLink span {
+  text-decoration: underline;
+}
+.promoPhoto {
+  position: relative;
+  width: 170px;
+  height: 124px;
+  object-fit: contain;
+  z-index: 1;
+}
+.promoLight .promoPhoto {
+  border-radius: 14px;
+  background: var(--color-bg-surface);
+}
+.backdrop {
+  position: absolute;
+  top: -5px;
+  right: 30px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: #fff;
+}
+.redCorner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 56px;
+  height: 56px;
+  background: var(--color-bg-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+  z-index: 2;
+}
+
+/* ---------- Signed-out Home ---------- */
+.welcome {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 280px;
+  overflow: hidden;
+  padding: 0 var(--space-4) 0 var(--space-10);
+  border-radius: var(--radius-xl);
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.welcomeText {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  width: 380px;
+  max-width: 100%;
+  padding: 21px 0;
+}
+.welcomeEyebrow {
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.welcomeTitle {
+  font: 800 36px/44px var(--font-heading);
+  letter-spacing: -0.5px;
+}
+.welcomeBody {
+  font: 400 14px/20px var(--font-body);
+}
+.welcomeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-1);
+}
+.welcomeButton {
+  height: 48px;
+  padding: 0 var(--space-6);
+  border: 1.5px solid var(--color-border-brand);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-brand);
+  font: 600 16px/24px var(--font-body);
+  cursor: pointer;
+}
+.welcomeButton:hover {
+  background: var(--color-bg-brand-subtle);
+}
+.welcomeButton:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.6);
+}
+.welcomeOffer {
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-accent);
+  font: 600 14px/20px var(--font-body);
+  white-space: nowrap;
+}
+.welcomePhoto {
+  flex-shrink: 0;
+  width: 340px;
+  height: 280px;
+}
+.welcomeCorner {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 96px;
+  height: 96px;
+  background: var(--color-bg-accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tileImage {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 76px;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  transition: box-shadow 120ms ease;
+}
+.tileImage img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.tile:hover .tileImage {
+  box-shadow: inset 0 0 0 1.5px var(--color-border-brand);
+}
+.tileLabel {
+  color: var(--color-text-primary);
+  font: 500 12px/16px var(--font-body);
+  text-align: center;
+}
+
+@media (max-width: 1023px) {
+  .welcomePhoto {
+    width: 220px;
+    height: auto;
+  }
+  .tiles {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .promos {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 599px) {
+  .order {
+    flex-wrap: wrap;
+  }
+  .trackButton {
+    width: 100%;
+  }
+  .promoPhoto {
+    width: 120px;
+  }
+  .backdrop {
+    width: 120px;
+    height: 120px;
+    top: 10px;
+    right: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .welcome {
+    padding: 0 var(--space-5);
+  }
+  .welcomePhoto {
+    display: none;
+  }
+  .welcomeTitle {
+    font-size: 28px;
+    line-height: 36px;
+  }
+}
+
+/* "Coupons for you" (Coupon card: 384px wide in the design). */
+.coupons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 384px));
+  gap: var(--space-4);
+}

@@ -1,0 +1,35 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  font: 500 12px/16px var(--font-body);
+  white-space: nowrap;
+}
+.success {
+  background: var(--color-bg-success-subtle);
+  color: var(--color-text-success);
+}
+.warning {
+  background: var(--color-bg-warning-subtle);
+  color: var(--color-text-warning);
+}
+.neutral {
+  background: var(--color-bg-muted);
+  color: var(--color-text-secondary);
+}
+.brand {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.error {
+  background: var(--color-bg-error-subtle);
+  color: var(--color-text-error);
+}
+.offer {
+  background: var(--color-bg-accent);
+  color: var(--color-text-on-brand);
+  font: 600 14px/20px var(--font-body);
+}

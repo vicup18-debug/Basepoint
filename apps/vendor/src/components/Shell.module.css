@@ -1,0 +1,107 @@
+.frame {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  min-height: 100vh;
+}
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  height: 100vh;
+  padding: var(--space-6) var(--space-4);
+  background: var(--color-bg-surface);
+  border-right: 1px solid var(--color-border-subtle);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+}
+.mark {
+  font: 800 22px/28px var(--font-heading);
+  color: var(--color-text-brand);
+}
+.tag {
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-brand-subtle);
+  font: 600 11px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  color: var(--color-text-brand);
+}
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-secondary);
+}
+.link:hover {
+  background: var(--color-bg-subtle);
+}
+.active {
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.account {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+}
+.shop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.shop strong {
+  font: 700 14px/20px var(--font-body);
+  overflow-wrap: anywhere;
+}
+.person {
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+.main {
+  min-width: 0;
+  padding: var(--space-8) var(--space-8) var(--space-10);
+  max-width: 1040px;
+  width: 100%;
+}
+@media (max-width: 860px) {
+  .frame {
+    grid-template-columns: 1fr;
+  }
+  .side {
+    position: static;
+    height: auto;
+    gap: var(--space-3);
+    border-right: 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .nav {
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .account {
+    margin-top: 0;
+  }
+  .main {
+    padding: var(--space-5) var(--space-4) var(--space-8);
+  }
+}

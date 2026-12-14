@@ -1,0 +1,56 @@
+.map {
+  display: block;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-body);
+}
+/* Map colours are illustration colours from the design frame, not UI tokens. */
+.ground {
+  fill: #e8edf2;
+}
+.block {
+  fill: #dbe3eb;
+}
+.park {
+  fill: #d1ebd6;
+}
+.road rect {
+  fill: var(--color-bg-surface);
+}
+.routeCasing,
+.route {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.routeCasing {
+  stroke: var(--color-bg-surface);
+  stroke-width: 9;
+}
+.route {
+  stroke: var(--color-bg-brand);
+  stroke-width: 5;
+}
+.pin {
+  color: var(--color-text-on-brand);
+  filter: drop-shadow(0 1px 2px rgba(18, 23, 33, 0.1));
+}
+.pin circle {
+  stroke: var(--color-bg-surface);
+  stroke-width: 3;
+}
+.pinBrand {
+  fill: var(--color-bg-brand);
+}
+.pinDark {
+  fill: var(--color-text-primary);
+}
+.label rect {
+  fill: var(--color-bg-surface);
+  filter: drop-shadow(0 1px 2px rgba(18, 23, 33, 0.08));
+}
+.label text {
+  fill: var(--color-text-primary);
+  font-size: 12px;
+  font-weight: 500;
+}

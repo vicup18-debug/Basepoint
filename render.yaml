@@ -1,0 +1,82 @@
+# Render Blueprint for the Basepoint API: https://render.com/docs/blueprint-spec
+#
+# Only the API runs on Render. The four web apps run on Vercel and the database is created by hand
+# in the Render dashboard (see docs/DEPLOYMENT.md for the whole setup, in order).
+#
+# Render checks this file when you apply it, and tells you about anything it doesn't accept.
+services:
+  - type: web
+    name: basepoint-api
+    runtime: node
+    region: frankfurt # the closest Render region to Nigeria
+    plan: starter # a paid plan is needed for the disk and the pre-deploy command
+    autoDeploy: false # deploy on purpose (Manual Deploy), not on every push: this app moves money
+    healthCheckPath: /api/v1/health
+    # --prod=false: Render sets NODE_ENV=production while building, and the build needs the dev tools.
+    buildCommand: corepack enable && pnpm install --frozen-lockfile --prod=false && pnpm --filter @sidi/shared build && pnpm --filter @sidi/api build
+    # Runs before each new version goes live. Both steps are safe to repeat.
+    preDeployCommand: pnpm --filter @sidi/api db:migrate && pnpm --filter @sidi/api db:bootstrap
+    startCommand: pnpm --filter @sidi/api start
+    # Uploaded photos and the vendors' private documents live here, so they survive deploys.
+    # A service with a disk runs as ONE instance (it can't be scaled out), which this app also assumes.
+    disk:
+      name: uploads
+      mountPath: /var/data
+      sizeGB: 10
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY # so the real visitor address is used (rate limits), not Render's proxy
+        value: "1"
+      - key: DATABASE_URL # paste the database's INTERNAL connection string
+        sync: false
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: STOCK_FEED_KEY
+        generateValue: true
+
+      # Where everything lives
+      - key: COOKIE_DOMAIN # one sign-in cookie domain for all the apps
+        value: basepoint.name.ng
+      - key: API_PUBLIC_URL
+        value: https://api.basepoint.name.ng
+      - key: ASSET_BASE_URL
+        value: https://api.basepoint.name.ng
+      - key: WEB_URL
+        value: https://basepoint.name.ng
+      - key: ADMIN_URL
+        value: https://admin.basepoint.name.ng
+      - key: RIDER_APP_URL
+        value: https://rider.basepoint.name.ng
+      - key: CORS_ORIGINS
+        value: https://basepoint.name.ng,https://www.basepoint.name.ng,https://admin.basepoint.name.ng,https://sell.basepoint.name.ng,https://rider.basepoint.name.ng
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: PRIVATE_UPLOAD_DIR
+        value: /var/data/private-uploads
+
+      # Payments, email, SMS (fill these in the Render dashboard; they are secrets)
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_EMAIL_DOMAIN
+        value: shoppers.basepoint.name.ng
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: Basepoint <orders@basepoint.name.ng>
+      - key: TERMII_API_KEY
+        sync: false
+      - key: TERMII_SENDER_ID
+        sync: false
+      - key: HEAD_OFFICE_PHONE
+        sync: false
+
+      # The first main admin, created on the first deploy. Remove SEED_STAFF_PASSWORD afterwards.
+      - key: SEED_STAFF_EMAIL
+        sync: false
+      - key: SEED_STAFF_NAME
+        sync: false
+      - key: SEED_STAFF_PASSWORD
+        sync: false

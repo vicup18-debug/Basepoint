@@ -1,0 +1,80 @@
+.card {
+  display: flex;
+  height: 120px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+}
+.value {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 112px;
+  color: var(--color-text-on-brand);
+  white-space: nowrap;
+}
+.offer {
+  background: var(--color-bg-accent);
+}
+.brand {
+  background: var(--color-bg-brand);
+}
+.amount {
+  font: 700 28px/36px var(--font-heading);
+  letter-spacing: -0.25px;
+}
+.unit {
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+}
+.details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 14px var(--space-4);
+}
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.title {
+  font: 600 16px/24px var(--font-body);
+  color: var(--color-text-primary);
+}
+.condition {
+  font: 400 12px/16px var(--font-body);
+  color: var(--color-text-tertiary);
+}
+.codeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.code {
+  padding: var(--space-1) 10px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-subtle);
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-brand);
+  white-space: nowrap;
+}
+.copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-brand);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.copy:hover {
+  text-decoration: underline;
+}

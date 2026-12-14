@@ -1,0 +1,1 @@
+ALTER TABLE "vendors" ADD COLUMN "address_line" varchar(255);

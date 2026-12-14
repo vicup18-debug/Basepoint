@@ -1,0 +1,60 @@
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 64px;
+  padding: 0 20px 0 6px;
+  border-radius: 32px;
+  background: var(--color-bg-brand);
+  user-select: none;
+  touch-action: pan-y;
+}
+.disabled {
+  opacity: 0.6;
+}
+.label {
+  position: absolute;
+  inset: 0 20px 0 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-on-brand);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  pointer-events: none;
+}
+.knob {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  border: 0;
+  border-radius: 26px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-brand);
+  cursor: grab;
+  touch-action: none;
+  transition: transform 200ms ease;
+}
+.knob svg {
+  width: 24px;
+  height: 24px;
+}
+.dragging {
+  cursor: grabbing;
+  transition: none;
+}
+.knob:disabled {
+  cursor: not-allowed;
+}
+@media (prefers-reduced-motion: reduce) {
+  .knob {
+    transition: none;
+  }
+}

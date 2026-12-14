@@ -1,0 +1,100 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+@media (max-width: 640px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.saved {
+  color: var(--color-text-success);
+  font: 600 13px/18px var(--font-body);
+}
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.logo {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  object-fit: cover;
+  background: var(--color-bg-subtle);
+}
+.logoEmpty {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-subtle);
+  color: var(--color-text-tertiary);
+  font: 500 11px/14px var(--font-body);
+  text-align: center;
+}
+.docs {
+  display: flex;
+  flex-direction: column;
+}
+.doc {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.doc:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+.docText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 260px;
+}
+.docText span {
+  color: var(--color-text-secondary);
+}
+.req {
+  font-weight: 500;
+  color: var(--color-text-tertiary);
+}
+.reject {
+  color: var(--color-text-error) !important;
+  font-weight: 600;
+}
+.docActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+.view {
+  font: 600 13px/18px var(--font-body);
+  color: var(--color-text-brand);
+}
+.bank {
+  margin-bottom: var(--space-4);
+}
+.fine {
+  margin-bottom: var(--space-3);
+  color: var(--color-text-secondary);
+  font: 400 13px/18px var(--font-body);
+}

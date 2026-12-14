@@ -1,0 +1,198 @@
+/* Shared rider-app pieces. Sizes follow the "Rider:" frames in Figma (390 wide). */
+
+.screen {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 100dvh;
+  background: var(--color-bg-page);
+}
+.screenWhite {
+  background: var(--color-bg-surface);
+}
+
+/* Back button + title (Enter code, Collect order) */
+.topBar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: calc(env(safe-area-inset-top) + 8px) var(--space-4) var(--space-3);
+}
+.back {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.back svg {
+  width: 24px;
+  height: 24px;
+}
+.backRaised {
+  box-shadow: var(--shadow-small);
+}
+.topTitle {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.topTitle h1 {
+  font: 700 18px/26px var(--font-heading);
+}
+.topTitle p {
+  color: var(--color-text-tertiary);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Fixed action at the bottom (Verify and start, Start delivery) */
+.bottomAction {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: 14px 20px calc(16px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+
+/* Coloured info strip (Paid online. Nothing to collect.) */
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: var(--space-3) 14px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+.note svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+.noteSmall {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+.noteSmall svg {
+  margin-top: -1px;
+}
+.success {
+  background: var(--color-bg-success-subtle);
+  color: var(--color-text-success);
+}
+.warning {
+  background: var(--color-bg-warning-subtle);
+  color: var(--color-text-primary);
+}
+.warning svg {
+  color: var(--color-text-warning);
+}
+.warningStrong {
+  background: var(--color-bg-warning-subtle);
+  color: var(--color-text-warning);
+}
+.subtle {
+  background: var(--color-bg-subtle);
+  color: var(--color-text-secondary);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--color-text-error);
+  font-size: 14px;
+  line-height: 20px;
+}
+.error svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+}
+
+/* Bottom sheet over the map (Can't deliver, Confirm delivered) */
+.dim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  border: 0;
+  background: rgba(18, 23, 33, 0.5);
+  cursor: pointer;
+}
+.sheet {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 48px);
+  overflow-y: auto;
+  padding: var(--space-3) 20px calc(24px + env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0;
+  background: var(--color-bg-surface);
+  transform: translateX(-50%);
+  animation: rise 200ms ease-out;
+}
+.grabber {
+  flex-shrink: 0;
+  width: 40px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: var(--color-bg-muted);
+}
+@keyframes rise {
+  from {
+    transform: translate(-50%, 40px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+
+.loading {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-height: 100dvh;
+  padding: var(--space-6);
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid var(--color-bg-muted);
+  border-top-color: var(--color-bg-brand);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

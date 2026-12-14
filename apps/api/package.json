@@ -1,0 +1,39 @@
+{
+  "name": "@sidi/api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Sidi and Sons backend API (NestJS + Drizzle ORM + PostgreSQL)",
+  "scripts": {
+    "build": "nest build",
+    "dev": "nest start --watch",
+    "start": "node dist/main.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "db:bootstrap": "tsx scripts/bootstrap.ts",
+    "db:studio": "drizzle-kit studio",
+    "test:e2e": "bash test/api.e2e.sh && bash test/payments.e2e.sh && bash test/screens.e2e.sh && bash test/admin.e2e.sh && bash test/rider.e2e.sh && bash test/vendor.e2e.sh && bash test/vendor-catalogue.e2e.sh && bash test/marketplace-checkout.e2e.sh && bash test/vendor-orders.e2e.sh && bash test/vendor-payouts.e2e.sh",
+    "paystack:fake": "node test/fake-paystack.mjs"
+  },
+  "dependencies": {
+    "@nestjs/common": "11.1.6",
+    "@nestjs/core": "11.1.6",
+    "@nestjs/platform-express": "11.1.6",
+    "@sidi/shared": "workspace:*",
+    "drizzle-orm": "0.44.7",
+    "pg": "8.16.3",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "11.0.10",
+    "@types/express": "5.0.3",
+    "@types/node": "22.18.6",
+    "@types/pg": "8.15.5",
+    "drizzle-kit": "0.31.5",
+    "tsx": "4.20.6",
+    "typescript": "5.9.3"
+  }
+}

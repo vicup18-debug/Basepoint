@@ -1,0 +1,112 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease,
+    box-shadow 120ms ease;
+  font-family: var(--font-body);
+  font-weight: 600;
+}
+.button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.button svg {
+  flex-shrink: 0;
+}
+
+.xlarge {
+  height: 56px;
+  padding: 0 var(--space-6);
+  font-size: 16px;
+  line-height: 24px;
+}
+.xlarge svg {
+  width: 20px;
+  height: 20px;
+}
+.large {
+  height: 48px;
+  padding: 0 var(--space-6);
+  font-size: 16px;
+  line-height: 24px;
+}
+.large svg {
+  width: 20px;
+  height: 20px;
+}
+.medium {
+  height: 40px;
+  padding: 0 var(--space-4);
+  font-size: 14px;
+  line-height: 20px;
+}
+.medium svg {
+  width: 18px;
+  height: 18px;
+}
+.fullWidth {
+  width: 100%;
+}
+
+.primary {
+  background: var(--color-bg-action);
+  color: var(--color-text-on-brand);
+}
+.primary:hover {
+  background: var(--color-bg-action-hover);
+}
+.brand {
+  background: var(--color-bg-brand);
+  color: var(--color-text-on-brand);
+}
+.brand:hover {
+  background: var(--color-bg-brand-hover);
+}
+.secondary {
+  background: var(--color-bg-surface);
+  color: var(--color-text-brand);
+  box-shadow: inset 0 0 0 1.5px var(--color-border-brand);
+}
+.secondary:hover {
+  background: var(--color-bg-brand-subtle);
+}
+.secondary:focus-visible {
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-border-brand),
+    var(--focus-ring);
+}
+.tonal {
+  background: var(--color-bg-action-tonal);
+  color: var(--color-text-brand);
+}
+.tonal:hover {
+  background: var(--color-bg-action-tonal-hover);
+}
+.ghost {
+  background: transparent;
+  color: var(--color-text-brand);
+}
+.ghost:hover {
+  background: var(--color-bg-subtle);
+}
+
+.button:disabled,
+.button[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--color-bg-disabled);
+  color: var(--color-text-disabled);
+  box-shadow: none;
+}
+.ghost:disabled,
+.ghost[aria-disabled="true"] {
+  background: transparent;
+}

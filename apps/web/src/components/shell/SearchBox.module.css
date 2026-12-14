@@ -1,0 +1,234 @@
+.box {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.search {
+  position: relative;
+  z-index: 46;
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-full);
+  background: var(--color-bg-subtle);
+  transition: box-shadow 120ms ease;
+}
+/* With a search in it (results pages): white, outlined, as in "Search results". */
+.search:has(input:not(:placeholder-shown)) {
+  background: var(--color-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-default);
+}
+.search:focus-within {
+  background: var(--color-bg-surface);
+  box-shadow:
+    inset 0 0 0 1.5px var(--color-border-focus),
+    var(--focus-ring);
+}
+.search > svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--color-text-primary);
+}
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--color-text-primary);
+  font: 400 16px/24px var(--font-body);
+}
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+.search input::placeholder {
+  color: var(--color-text-tertiary);
+}
+.clear {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.clear:hover {
+  background: var(--color-bg-muted);
+}
+.clear svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Dims the page under the top bar while the dropdown is open. */
+.dim {
+  position: fixed;
+  inset: 76px 0 0 0;
+  z-index: 44;
+  background: var(--color-bg-overlay);
+}
+.dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 45;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-height: calc(100vh - 100px);
+  overflow-y: auto;
+  padding: var(--space-3) 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-medium);
+}
+.sectionTitle {
+  padding: var(--space-2) var(--space-5) var(--space-1);
+  color: var(--color-text-tertiary);
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+}
+.rowActive {
+  background: var(--color-bg-subtle);
+}
+.rowMain {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font: 400 16px/24px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.rowMain > svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  color: var(--color-text-secondary);
+}
+.term strong,
+.recentTerm {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.term {
+  white-space: pre-wrap;
+}
+.remove {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-tertiary);
+  font: 500 12px/16px var(--font-body);
+  cursor: pointer;
+}
+.remove:hover {
+  color: var(--color-text-primary);
+}
+.offer {
+  color: var(--color-text-offer);
+  font: 500 12px/16px var(--font-body);
+  white-space: nowrap;
+}
+.product {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-5);
+}
+.product .rowMain {
+  padding: var(--space-2) 0;
+}
+.photo {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  overflow: hidden;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+}
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.productText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.productName {
+  color: var(--color-text-primary);
+  font: 600 14px/20px var(--font-body);
+}
+.productLine {
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+  white-space: pre;
+}
+.add {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--color-bg-action-tonal);
+  color: var(--color-text-brand);
+  cursor: pointer;
+}
+.add:hover {
+  background: var(--color-bg-action-tonal-hover);
+}
+.add:disabled {
+  background: var(--color-bg-disabled);
+  color: var(--color-text-disabled);
+  cursor: not-allowed;
+}
+.add svg {
+  width: 20px;
+  height: 20px;
+}
+.seeAll {
+  align-self: stretch;
+  padding: var(--space-3) var(--space-5) var(--space-1);
+  border: 0;
+  background: none;
+  color: var(--color-text-brand);
+  font: 600 14px/20px var(--font-body);
+  text-align: left;
+  cursor: pointer;
+}
+.seeAll:hover {
+  text-decoration: underline;
+}

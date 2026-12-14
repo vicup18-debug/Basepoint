@@ -1,0 +1,27 @@
+{
+  "name": "sidi",
+  "private": true,
+  "description": "Sidi and Sons Supermarket — online grocery platform (storefront, API, shared UI)",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d postgres",
+    "db:generate": "pnpm --filter @sidi/api db:generate",
+    "db:migrate": "pnpm --filter @sidi/api db:migrate",
+    "db:seed": "pnpm --filter @sidi/api db:seed",
+    "test:e2e": "pnpm --filter @sidi/api test:e2e"
+  },
+  "devDependencies": {
+    "turbo": "2.5.8",
+    "typescript": "5.9.3",
+    "prettier": "3.6.2"
+  }
+}

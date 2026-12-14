@@ -1,0 +1,217 @@
+/* "Cart panel" component: 360px panel on the right, Filled and Empty states. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--color-bg-overlay);
+  animation: fade 160ms ease;
+}
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 61;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: min(360px, 100vw);
+  padding: var(--space-6);
+  border-left: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-large);
+  animation: slide 200ms ease;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes slide {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop,
+  .panel {
+    animation: none;
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.title {
+  font: 700 22px/30px var(--font-heading);
+}
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.count {
+  color: var(--color-text-tertiary);
+  font: 400 14px/20px var(--font-body);
+}
+.close {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: var(--color-bg-subtle);
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+.close svg {
+  width: 18px;
+  height: 18px;
+}
+.close:hover {
+  background: var(--color-bg-muted);
+}
+
+.scroll {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-5);
+  overflow-y: auto;
+  margin: 0 calc(-1 * var(--space-6));
+  padding: 0 var(--space-6);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.photo {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: inset 0 0 0 1px var(--color-border-subtle);
+  object-fit: contain;
+}
+.itemText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.itemName {
+  font: 600 14px/20px var(--font-body);
+}
+.itemMeta {
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+.itemPrice {
+  font: 600 14px/20px var(--font-body);
+}
+
+.divider {
+  height: 1px;
+  flex-shrink: 0;
+  background: var(--color-border-subtle);
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font: 400 14px/20px var(--font-body);
+  color: var(--color-text-secondary);
+}
+.row strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+.row .saving {
+  color: var(--color-text-success);
+}
+.row .muted {
+  color: var(--color-text-tertiary);
+}
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 16px/24px var(--font-body);
+}
+.total strong {
+  font: 600 24px/32px var(--font-body);
+  letter-spacing: -0.25px;
+}
+.note {
+  color: var(--color-text-tertiary);
+  font: 400 12px/16px var(--font-body);
+}
+
+.empty {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+.emptyIcon {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 36px;
+  background: var(--color-bg-brand-subtle);
+  color: var(--color-text-brand);
+}
+.emptyIcon svg {
+  width: 30px;
+  height: 30px;
+}
+.emptyTitle {
+  font: 600 16px/24px var(--font-body);
+}
+.emptyText {
+  color: var(--color-text-secondary);
+  font: 400 14px/20px var(--font-body);
+}
+.firstOrder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: 14px var(--space-4);
+  border-radius: 12px;
+  background: var(--color-bg-success-subtle);
+}
+.firstOrder strong {
+  color: var(--color-text-success);
+  font: 600 14px/20px var(--font-body);
+}
+.firstOrder span {
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}

@@ -1,0 +1,122 @@
+/* Dims everything right of the sidebar from just under the top bar, footer included. */
+.dim {
+  position: fixed;
+  inset: 76px 0 0 var(--sidebar-width, 248px);
+  z-index: 30;
+  background: var(--color-bg-overlay);
+}
+.flyout {
+  position: fixed;
+  top: 76px;
+  left: var(--sidebar-width, 248px);
+  max-height: calc(100vh - 76px);
+  overflow-y: auto;
+  z-index: 31;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: min(760px, 100%);
+  padding: 28px var(--space-8);
+  border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-medium);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.viewAll {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-text-brand);
+  font: 600 14px/20px var(--font-body);
+  white-space: nowrap;
+}
+.viewAll svg {
+  width: 16px;
+  height: 16px;
+}
+.viewAll:hover {
+  text-decoration: underline;
+}
+.columns {
+  display: flex;
+  gap: 28px;
+}
+.column {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.column a {
+  color: var(--color-text-primary);
+  font: 400 14px/20px var(--font-body);
+}
+.column a:hover {
+  color: var(--color-text-brand);
+  text-decoration: underline;
+}
+.groupName {
+  color: var(--color-text-tertiary);
+  font: 600 12px/16px var(--font-body);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+}
+.promo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-radius: 12px;
+  background: var(--color-bg-brand-subtle);
+}
+.promoPhoto {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 64px;
+  height: 56px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+}
+.promoPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.promoText {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+.promoTitle {
+  color: var(--color-text-primary);
+  font: 600 14px/20px var(--font-body);
+}
+.promoSubtitle {
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}
+.shopNow {
+  color: var(--color-text-brand);
+  font: 600 14px/20px var(--font-body);
+}
+.promo:hover .shopNow {
+  text-decoration: underline;
+}
+
+@media (max-width: 1023px) {
+  .dim,
+  .flyout {
+    display: none;
+  }
+}

@@ -1,0 +1,99 @@
+.code {
+  display: inline-block;
+  padding: var(--space-1) 10px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-brand-subtle);
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-brand);
+  white-space: nowrap;
+}
+.plain {
+  font-weight: 400 !important;
+  white-space: normal;
+}
+.menu {
+  position: absolute;
+  z-index: 15;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 220px;
+  padding: 6px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-medium);
+}
+.menu button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-primary);
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.menu button:hover {
+  background: var(--color-bg-subtle);
+}
+.codeRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.codeRow > :first-child {
+  flex: 1;
+}
+.generate {
+  margin-top: 38px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 600 14px/20px var(--font-body);
+  color: var(--color-text-brand);
+  cursor: pointer;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.label {
+  font: 600 14px/20px var(--font-body);
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.row {
+  display: flex;
+  gap: var(--space-3);
+}
+.row > * {
+  flex: 1;
+  min-width: 0;
+}
+.cats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-brand-subtle);
+}
+.preview p:last-child {
+  font: 400 14px/20px var(--font-body);
+}
+.preview p:first-child {
+  color: var(--color-text-brand);
+}
