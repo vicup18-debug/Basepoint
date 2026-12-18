@@ -46,7 +46,7 @@ export function InfoSection({ id, title, children }: { id?: string; title: strin
   );
 }
 
-/** A visible marker for wording Sidi and Sons still has to supply. */
+/** A visible marker for wording Base Point still has to supply. */
 export function Placeholder({ children }: { children: ReactNode }) {
   return <span className={styles.placeholder}>{children}</span>;
 }

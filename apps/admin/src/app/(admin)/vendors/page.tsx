@@ -40,7 +40,7 @@ export default function VendorsPage() {
     <>
       <PageHeader
         title="Vendors"
-        subtitle="Shops that applied to sell on Sidi. Review their documents, then approve them."
+        subtitle="Shops that applied to sell on Base Point. Review their documents, then approve them."
       />
       <MarketplaceSwitch />
       <MarketplaceRules />

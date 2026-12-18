@@ -30,7 +30,7 @@ const GIVE_UP_AFTER_MS = 15 * 60_000;
 
 const ENTRY_LABEL: Record<string, string> = {
   sale: "Sale",
-  commission: "Sidi commission",
+  commission: "Base Point commission",
   delivery_fee: "Delivery fee",
   release: "Moved to available",
   refund: "Refund to customer",
@@ -138,7 +138,7 @@ export class PayoutsService implements OnModuleInit, OnModuleDestroy {
         amountKobo: kobo,
         recipientCode: recipient,
         reference: payout.reference,
-        reason: "Sidi vendor payout",
+        reason: "Base Point vendor payout",
       });
       await this.db.update(payouts).set({ paystackTransferCode: result.transferCode }).where(eq(payouts.id, payout.id));
       if (result.status === "success") await this.markPaid(payout.id);

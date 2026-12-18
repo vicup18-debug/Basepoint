@@ -2,7 +2,7 @@
   "name": "@sidi/api",
   "version": "0.1.0",
   "private": true,
-  "description": "Sidi and Sons backend API (NestJS + Drizzle ORM + PostgreSQL)",
+  "description": "Base Point backend API (NestJS + Drizzle ORM + PostgreSQL)",
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",

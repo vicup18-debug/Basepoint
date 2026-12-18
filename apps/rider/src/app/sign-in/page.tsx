@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { Phone } from "lucide-react";
 import type { StoreBranchDto } from "@sidi/shared";
-import { Button, PhoneField, cx } from "@sidi/ui";
+import { BasePointLogo, Button, PhoneField, cx } from "@sidi/ui";
 import { BottomAction, ErrorText, TopBar } from "@/components/ui";
 import { ApiError, api, formatPhone, telLink } from "@/lib/api";
 import styles from "./sign-in.module.css";
@@ -65,7 +65,7 @@ export default function SignInPage() {
     event.preventDefault();
     const clean = phone.replace(/\s/g, "");
     if (!PHONE_PATTERN.test(clean)) {
-      setError("Enter the phone number Sidi & Sons registered for you, e.g. 803 552 1180.");
+      setError("Enter the phone number Base Point registered for you, e.g. 803 552 1180.");
       return;
     }
     void send(clean);
@@ -180,15 +180,16 @@ export default function SignInPage() {
   return (
     <main className={styles.screen}>
       <div className={styles.hero}>
-        {/* The design's hero photo; "Sidi & Sons riders / Ready to ride?" is part of the image. */}
-        {/* eslint-disable-next-line @next/next/no-img-element -- static design image */}
-        <img src="/hero.png" alt="" />
-        <h1 className="visually-hidden">Sidi &amp; Sons riders: ready to ride?</h1>
+        <div className={styles.heroContent}>
+          <BasePointLogo size={48} tone="dark" markOnly />
+          <p className={styles.heroChip}>BASE POINT RIDERS</p>
+          <h1>Ready to ride?</h1>
+        </div>
       </div>
       <form className={styles.sheet} onSubmit={submitPhone} noValidate>
         <div className={styles.heading}>
           <h2>Sign in to start your shift</h2>
-          <p>Enter the phone number Sidi &amp; Sons registered for you. We will text you a {CODE_LENGTH}-digit code.</p>
+          <p>Enter the phone number Base Point registered for you. We will text you a {CODE_LENGTH}-digit code.</p>
         </div>
         <PhoneField
           label="Phone number"

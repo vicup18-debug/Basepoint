@@ -66,7 +66,7 @@ export default async function HelpPage({ searchParams }: { searchParams: Promise
           full card details. Cards you pay with are saved to your account so you can remove them at any time.
         </p>
         <p>
-          <strong>Promo codes:</strong> enter them in your cart. SIDI10 gives 10% off your first order over ₦10,000.
+          <strong>Promo codes:</strong> enter them in your cart. BASE10 gives 10% off your first order over ₦10,000.
         </p>
       </InfoSection>
 

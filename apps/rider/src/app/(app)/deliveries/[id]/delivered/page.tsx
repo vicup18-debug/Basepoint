@@ -11,7 +11,7 @@ import { ApiError, api } from "@/lib/api";
 import { useRider } from "@/lib/rider";
 import styles from "../delivery.module.css";
 
-/** Transfer or POS only: dispatch riders don't take cash for Sidi & Sons. */
+/** Transfer or POS only: dispatch riders don't take cash for Base Point. */
 type Method = "transfer" | "card";
 
 const METHODS: { value: Method; label: string; icon: typeof Tag; hint: (name: string) => string }[] = [
@@ -19,14 +19,14 @@ const METHODS: { value: Method; label: string; icon: typeof Tag; hint: (name: st
     value: "transfer",
     label: "Transfer",
     icon: CircleCheck,
-    hint: () => "Check the transfer has arrived before you leave. No cash: Sidi & Sons doesn't take cash on delivery.",
+    hint: () => "Check the transfer has arrived before you leave. No cash: Base Point doesn't take cash on delivery.",
   },
   {
     value: "card",
     label: "Card (POS)",
     icon: Tag,
     hint: () =>
-      "Wait for the POS to print a successful receipt before you leave. No cash: Sidi & Sons doesn't take cash on delivery.",
+      "Wait for the POS to print a successful receipt before you leave. No cash: Base Point doesn't take cash on delivery.",
   },
 ];
 

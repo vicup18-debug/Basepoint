@@ -11,16 +11,16 @@ VIT=$(variant vitamin-d3-supplement); SPICE=$(variant ground-spice-mix)
 LINES="[{\"variantId\":\"$APPLE\",\"quantity\":2},{\"variantId\":\"$MUG\",\"quantity\":1},{\"variantId\":\"$VEG\",\"quantity\":1},{\"variantId\":\"$VIT\",\"quantity\":1}]"
 
 Q=$(curl -sf -X POST "$B/checkout/quote" -H 'content-type: application/json' \
-  -d "{\"fulfillmentType\":\"delivery\",\"lines\":$LINES,\"couponCode\":\"sidi10\",\"address\":{\"latitude\":10.574052,\"longitude\":7.43}}")
+  -d "{\"fulfillmentType\":\"delivery\",\"lines\":$LINES,\"couponCode\":\"base10\",\"address\":{\"latitude\":10.574052,\"longitude\":7.43}}")
 check "design cart subtotal ₦20,280" "$(echo "$Q" | json "d['subtotal']")" 2028000
-check "SIDI10 discount ₦2,028" "$(echo "$Q" | json "d['discount']")" 202800
+check "BASE10 discount ₦2,028" "$(echo "$Q" | json "d['discount']")" 202800
 check "4.2km by road from the nearest branch" "$(echo "$Q" | json "d['distanceKm']")" 4.2
 check "sent to the nearest branch (Malali)" "$(echo "$Q" | json "d['branchName']")" Malali
 check "delivery fee ₦1,200" "$(echo "$Q" | json "d['deliveryFee']")" 120000
 check "total ₦19,452" "$(echo "$Q" | json "d['total']")" 1945200
 
 ADA=$(signin_ada)
-Q=$(call POST /checkout/quote "{\"fulfillmentType\":\"delivery\",\"lines\":$LINES,\"couponCode\":\"SIDI10\",\"address\":{\"area\":\"Barnawa\",\"city\":\"Kaduna\"}}" "$ADA")
+Q=$(call POST /checkout/quote "{\"fulfillmentType\":\"delivery\",\"lines\":$LINES,\"couponCode\":\"BASE10\",\"address\":{\"area\":\"Barnawa\",\"city\":\"Kaduna\"}}" "$ADA")
 check "first-order coupon refused for a returning shopper" "$(echo "$Q" | json "d['couponError']")" first_order_only
 check "area-based distance when no coordinates" "$(echo "$Q" | json "d['distanceKm'] is not None")" True
 check "Barnawa address goes to Barnawa branch" "$(echo "$Q" | json "d['branchName']")" Barnawa
@@ -28,7 +28,7 @@ R=$(call POST /checkout/quote "{\"fulfillmentType\":\"delivery\",\"lines\":$LINE
 check "no delivery to Abuja (pickup only)" "$(echo "$R" | json "d.get('code')")" outside_delivery_area
 
 Q=$(curl -sf -X POST "$B/checkout/quote" -H 'content-type: application/json' \
-  -d "{\"fulfillmentType\":\"pickup\",\"lines\":[{\"variantId\":\"$APPLE\",\"quantity\":1}],\"couponCode\":\"SIDI10\"}")
+  -d "{\"fulfillmentType\":\"pickup\",\"lines\":[{\"variantId\":\"$APPLE\",\"quantity\":1}],\"couponCode\":\"BASE10\"}")
 check "coupon below ₦10,000 minimum not applied" "$(echo "$Q" | json "d['couponError']")" below_minimum
 check "pickup has no delivery fee" "$(echo "$Q" | json "d['deliveryFee']")" 0
 
@@ -46,7 +46,7 @@ check "invalid order body rejected (400)" "$STATUS" 400
 
 PHONE="0809$(printf '%07d' $((RANDOM * 30 % 10000000)))"
 O=$(curl -sf -X POST "$B/orders" -H 'content-type: application/json' \
-  -d "{\"fulfillmentType\":\"delivery\",\"lines\":$LINES,\"couponCode\":\"SIDI10\",\"paymentMethod\":\"bank_transfer\",\"customer\":{\"fullName\":\"Test Shopper\",\"phone\":\"$PHONE\"},\"address\":{\"label\":\"Home\",\"fullName\":\"Test Shopper\",\"phone\":\"$PHONE\",\"line1\":\"3 Ahmadu Bello Way\",\"area\":\"Kaduna Central\",\"city\":\"Kaduna\",\"state\":\"Kaduna\",\"isDefault\":true}}")
+  -d "{\"fulfillmentType\":\"delivery\",\"lines\":$LINES,\"couponCode\":\"BASE10\",\"paymentMethod\":\"bank_transfer\",\"customer\":{\"fullName\":\"Test Shopper\",\"phone\":\"$PHONE\"},\"address\":{\"label\":\"Home\",\"fullName\":\"Test Shopper\",\"phone\":\"$PHONE\",\"line1\":\"3 Ahmadu Bello Way\",\"area\":\"Kaduna Central\",\"city\":\"Kaduna\",\"state\":\"Kaduna\",\"isDefault\":true}}")
 check "new shopper's order created and awaiting payment" "$(echo "$O" | json "d['status']")" pending_payment
 check "order number follows SS-1042" "$(echo "$O" | json "int(d['orderNumber'].split('-')[1]) > 1042")" True
 GUEST=$(signin_phone "$PHONE")

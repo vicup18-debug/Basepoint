@@ -251,7 +251,7 @@ export function AddressForm({
                 <p className={styles.noticeTitle}>We do not deliver to {city} yet</p>
                 <p className={styles.noticeText}>
                   You can save this address, but delivery is only within {deliveryCity} for now. You can still order and
-                  pick up from a Sidi &amp; Sons branch.
+                  pick up from a Base Point branch.
                 </p>
                 {onSwitchToPickup && (
                   <button

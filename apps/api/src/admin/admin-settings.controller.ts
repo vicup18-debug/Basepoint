@@ -225,7 +225,7 @@ export class AdminSettingsController {
         name: "[Payment provider]",
         connected: this.paystack.enabled,
         detail: this.paystack.enabled
-          ? "Payouts to the Sidi & Sons account, daily"
+          ? "Payouts to the Base Point account, daily"
           : "Not connected. Set up by the developers.",
       },
     };
@@ -360,8 +360,8 @@ export class AdminSettingsController {
     await this.messaging
       .email({
         to: body.email,
-        subject: "You've been invited to the Sidi & Sons store admin",
-        text: `Hello ${body.fullName.split(" ")[0]},\n\n${staff.user.fullName} has invited you to the Sidi & Sons store admin as ${ROLE_LABEL[body.role]?.toLowerCase()}.\n\nSet your password here (the link works for 7 days):\n${link}\n`,
+        subject: "You've been invited to the Base Point store admin",
+        text: `Hello ${body.fullName.split(" ")[0]},\n\n${staff.user.fullName} has invited you to the Base Point store admin as ${ROLE_LABEL[body.role]?.toLowerCase()}.\n\nSet your password here (the link works for 7 days):\n${link}\n`,
       })
       .catch((error: unknown) => this.logger.error(`Invite email to ${body.email} failed: ${String(error)}`));
     await this.db.insert(auditLogs).values({

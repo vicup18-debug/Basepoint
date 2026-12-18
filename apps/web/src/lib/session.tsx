@@ -26,7 +26,7 @@ interface SessionContextValue {
 
 const SessionContext = createContext<SessionContextValue | null>(null);
 
-/** The signed-in shopper, and the sign-in dialog ("Welcome to Sidi & Sons"). */
+/** The signed-in shopper, and the sign-in dialog ("Welcome to Base Point"). */
 export function SessionProvider({
   initialShopper,
   children,

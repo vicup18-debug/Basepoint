@@ -316,7 +316,7 @@ export class AdminDashboardService {
       query.range === "today" ? "today" : query.range === "7d" ? "over the last 7 days" : "over the last 30 days";
     return {
       greeting: `${greeting(now)}, ${staff.user.fullName.split(" ")[0]}`,
-      subtitle: `Here is how Sidi & Sons is doing ${period} ${scopeLabel}.`,
+      subtitle: `Here is how Base Point is doing ${period} ${scopeLabel}.`,
       kpis,
       sales: bars,
       salesTotalLabel: `${millions(week, 1)} total`,

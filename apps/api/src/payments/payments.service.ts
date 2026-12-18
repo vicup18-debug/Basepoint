@@ -54,7 +54,7 @@ export class PaymentsService {
   private readonly logger = new Logger("Payments");
   private readonly webUrl = (process.env.WEB_URL?.trim() || "http://localhost:3000").replace(/\/$/, "");
   // PLACEHOLDER: Paystack needs an email; guests give only a phone. Use the client's domain once agreed.
-  private readonly emailDomain = process.env.PAYSTACK_EMAIL_DOMAIN?.trim() || "shoppers.sidiandsons.ng";
+  private readonly emailDomain = process.env.PAYSTACK_EMAIL_DOMAIN?.trim() || "shoppers.basepoint.name.ng";
 
   constructor(
     @InjectDb() private readonly db: Database,

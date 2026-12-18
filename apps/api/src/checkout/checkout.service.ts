@@ -60,7 +60,7 @@ export class OutsideDeliveryArea extends UnprocessableEntityException {
   constructor(city: string | undefined, deliveryCity: string) {
     super({
       message: city
-        ? `We do not deliver to ${city} yet. Delivery is only within ${deliveryCity} for now. You can still order and pick up from a Sidi & Sons branch.`
+        ? `We do not deliver to ${city} yet. Delivery is only within ${deliveryCity} for now. You can still order and pick up from a Base Point branch.`
         : "This address is outside our delivery area. Choose pickup instead.",
       code: "outside_delivery_area",
       city: city ?? null,

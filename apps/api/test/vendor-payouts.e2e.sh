@@ -99,7 +99,7 @@ check "the ledger doesn't hold the delivery fee (that pays the dispatch company)
 check "the shop can't withdraw pending money" "$(status_of POST /vendor/payouts '' "$X")" 409
 check "another shop sees none of it" "$(bal "$Y" pending)" 0
 check "...nor the entries" "$(call GET /vendor/earnings/entries '' "$Y" | json "d['total']")" 0
-check "the shop reads its entries in plain words" "$(call GET /vendor/earnings/entries '' "$X" | json "sorted(e['label'] for e in d['items'])")" "['Sale', 'Sidi commission']"
+check "the shop reads its entries in plain words" "$(call GET /vendor/earnings/entries '' "$X" | json "sorted(e['label'] for e in d['items'])")" "['Sale', 'Base Point commission']"
 check "staff aren't vendors" "$(status_of GET /vendor/earnings '' "$GM")" 401
 
 echo "== the return window closes =="

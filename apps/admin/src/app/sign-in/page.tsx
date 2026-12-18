@@ -48,7 +48,7 @@ export default function SignInPage() {
           label="Work email"
           type="email"
           autoComplete="username"
-          placeholder="you@sidiandsons.ng"
+          placeholder="you@basepoint.name.ng"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
         />

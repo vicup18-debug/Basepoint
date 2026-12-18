@@ -92,7 +92,7 @@ function History() {
                 </span>
                 <div>
                   <strong>{formatNaira(current.collected)} collected on delivery</strong>
-                  <span>By transfer or POS, straight to Sidi &amp; Sons. Nothing to hand in.</span>
+                  <span>By transfer or POS, straight to Base Point. Nothing to hand in.</span>
                 </div>
               </div>
             )}

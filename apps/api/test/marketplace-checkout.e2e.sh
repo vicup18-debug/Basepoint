@@ -103,7 +103,7 @@ check "cash on delivery isn't offered" "$(echo "$Q" | json "d['payOnDeliveryAvai
 Q2=$(quote "$(lines "$VARX:1" "$VARY:2")")
 check "two shops: each parcel has its own fee" "$(echo "$Q2" | json "[(s['name'].split()[0], s['subtotal'], s['deliveryFee']) for s in d['shops']]")" "[('Ankara', 1000000, 150000), ('Beads', 800000, 150000)]"
 check "...and the total adds them up" "$(echo "$Q2" | json "d['subtotal'], d['deliveryFee'], d['total']")" "1800000 300000 2100000"
-check "a coupon is explained, not applied" "$(quote "$(lines "$VARX:1")" '"couponCode":"SIDI10"' | json "d['couponError'], d['discount']")" "not_on_marketplace 0"
+check "a coupon is explained, not applied" "$(quote "$(lines "$VARX:1")" '"couponCode":"BASE10"' | json "d['couponError'], d['discount']")" "not_on_marketplace 0"
 check "pickup isn't offered" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$B/checkout/quote" -H 'content-type: application/json' -d "{\"fulfillmentType\":\"pickup\",\"lines\":$(lines "$VARX:1")}")" 422
 check "groceries and marketplace items can't share a cart" "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$B/checkout/quote" -H 'content-type: application/json' -d "{\"fulfillmentType\":\"delivery\",\"lines\":$(lines "$VARX:1" "$STORE_VARIANT:1")}")" 422
 check "...and it says why" "$(curl -s -X POST "$B/checkout/quote" -H 'content-type: application/json' -d "{\"fulfillmentType\":\"delivery\",\"lines\":$(lines "$VARX:1" "$STORE_VARIANT:1")}" | json "d['code']")" mixed_cart

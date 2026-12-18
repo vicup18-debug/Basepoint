@@ -5,7 +5,7 @@ import styles from "./Shell.module.css";
 
 /**
  * Footer from the design. Bracketed values ([address], [phone number]) are
- * placeholders in the Figma file too; fill them in once Sidi and Sons confirms.
+ * placeholders in the Figma file too; fill them in once Base Point confirms.
  */
 export function Footer() {
   return (
@@ -59,7 +59,7 @@ export function Footer() {
       </div>
       <div className={styles.footerDivider} />
       <div className={styles.footerBottom}>
-        <p>© {new Date().getFullYear()} Sidi and Sons Supermarket</p>
+        <p>© {new Date().getFullYear()} Base Point</p>
         <nav className={styles.footerLegal} aria-label="Legal">
           <Link prefetch={false} href="/terms">
             Terms

@@ -9,7 +9,7 @@ export function Welcome() {
   return (
     <section className={styles.welcome} aria-labelledby="welcome-title">
       <div className={styles.welcomeText}>
-        <p className={styles.welcomeEyebrow}>Welcome to Sidi &amp; Sons</p>
+        <p className={styles.welcomeEyebrow}>Welcome to Base Point</p>
         <h1 id="welcome-title" className={styles.welcomeTitle}>
           Everything you need. Under one roof.
         </h1>

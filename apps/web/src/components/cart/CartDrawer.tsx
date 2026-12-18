@@ -74,7 +74,7 @@ export function CartDrawer() {
             </div>
             <div className={styles.firstOrder}>
               <strong>New here? Get 10% off your first order</strong>
-              <span>Use code SIDI10 at checkout on orders above ₦10,000.</span>
+              <span>Use code BASE10 at checkout on orders above ₦10,000.</span>
             </div>
           </>
         ) : (

@@ -59,7 +59,7 @@
 
 .primary {
   background: var(--color-bg-action);
-  color: var(--color-text-on-brand);
+  color: var(--color-text-on-action);
 }
 .primary:hover {
   background: var(--color-bg-action-hover);

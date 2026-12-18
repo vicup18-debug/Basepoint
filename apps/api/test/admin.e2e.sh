@@ -73,7 +73,7 @@ check "weight refund ₦180 (₦200 less 10%)" "$(echo "$O" | json "d['payment']
 check "rider choices: dispatch riders with their company" "$(echo "$O" | json "[(o['provider'], o['statusLabel'][:9]) for o in d['rider']['options'] if o['name']=='Bala Sani'][0]")" "('[Dispatch company A]', 'Available')"
 
 echo "--- A new order through the admin"
-O=$(new_order card "[{\"variantId\":\"$APPLE\",\"quantity\":2},{\"variantId\":\"$MUG\",\"quantity\":1},{\"variantId\":\"$VEG\",\"quantity\":1},{\"variantId\":\"$VIT\",\"quantity\":1}]" SIDI10)
+O=$(new_order card "[{\"variantId\":\"$APPLE\",\"quantity\":2},{\"variantId\":\"$MUG\",\"quantity\":1},{\"variantId\":\"$VEG\",\"quantity\":1},{\"variantId\":\"$VIT\",\"quantity\":1}]" BASE10)
 NUM=$(echo "$O" | json "d['orderNumber']"); ID=$(order_id "$NUM")
 check "new order alert for the branch" "$(sql "select count(*) from staff_alerts where type = 'new_order' and order_id = '$ID'")" 1
 A=$(call GET /admin/alerts "" "$AISHA")

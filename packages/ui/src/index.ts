@@ -21,3 +21,5 @@ export { CouponCard } from "./components/CouponCard";
 export type { CouponCardProps } from "./components/CouponCard";
 export { Drawer } from "./components/Drawer";
 export type { DrawerProps } from "./components/Drawer";
+export { BasePointLogo, BasePointMark } from "./components/Logo";
+export type { LogoTone } from "./components/Logo";

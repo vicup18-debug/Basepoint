@@ -28,7 +28,7 @@ import styles from "./riders.module.css";
 type Range = "today" | "7d" | "30d";
 
 /**
- * "Admin: Riders" and "Add rider". Sidi and Sons has no riders of its own: every rider comes
+ * "Admin: Riders" and "Add rider". Base Point has no riders of its own: every rider comes
  * from a dispatch company, booked by phone or WhatsApp and assigned on the order.
  */
 export default function RidersPage() {

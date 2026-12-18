@@ -3,12 +3,12 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, TextField } from "@sidi/ui";
+import { BasePointLogo, Button, TextField } from "@sidi/ui";
 import { api } from "@/lib/api";
 import { ErrorNote } from "@/components/ui";
 import styles from "../auth.module.css";
 
-/** "Sell on Sidi": opens the account and the shop; staff approve it once it is set up. */
+/** "Sell on Base Point": opens the account and the shop; staff approve it once it is set up. */
 export default function ApplyPage() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -55,11 +55,11 @@ export default function ApplyPage() {
     <main className={styles.page}>
       <form className={styles.card} onSubmit={submit} noValidate>
         <div className={styles.brand}>
-          <strong>Sidi</strong>
+          <BasePointLogo size={32} />
           <span className={styles.tag}>SELLERS</span>
         </div>
         <div className={styles.heading}>
-          <h1>Sell on Sidi</h1>
+          <h1>Sell on Base Point</h1>
           <p>Open your shop in a few minutes. Our team reviews every shop before it goes live.</p>
         </div>
         <TextField

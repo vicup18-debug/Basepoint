@@ -4,6 +4,7 @@ What this first build covers and what's left, in a sensible order.
 
 ## Done
 
+- Rebrand to Base Point: black and gold tokens, code-drawn logo, favicons and app icons, all visible names, emails, SMS texts and the BASE10 coupon. Left on purpose: internal `sidi` names (see `docs/DEPLOYMENT.md`).
 - Design system from the Figma file: tokens, buttons, badges, chips, fields (text, phone +234, select, checkbox), option cards, quantity stepper, product card (regular, on offer, sold by weight, out of stock), skeletons.
 - Storefront: Home (greeting, order-on-the-way banner, promo tiles, Buy again, Deals, Popular), aisle pages (Deals, categories, Popular, search) with chips, price and stock filters, sort and infinite scroll, cart panel with promo codes, saved items, all-categories, order tracking.
 - Checkout: delivery or pickup, saved addresses, add-address form (with "Use my current location"), distance-based delivery fee, delivery note, review and pay with card/transfer/mobile money, order confirmation.
@@ -22,7 +23,7 @@ What this first build covers and what's left, in a sensible order.
 
 ## Next, in order
 
-1. **Before launch:** Sidi and Sons' own Paystack account (live keys only on the server) and webhook URL; Pay with Transfer enabled by Paystack; Termii sender ID approved and keys set; Resend domain verified; Google OAuth client; `AUTH_SECRET` and `COOKIE_DOMAIN`; Google's official "G" mark on the sign-in button.
+1. **Before launch:** Base Point's own Paystack account (live keys only on the server) and webhook URL; Pay with Transfer enabled by Paystack; Termii sender ID approved and keys set; Resend domain verified; Google OAuth client; `AUTH_SECRET` and `COOKIE_DOMAIN`; Google's official "G" mark on the sign-in button.
 2. **Rider alerts when the app is closed:** web push (or an SMS) for a new assignment, so riders don't have to keep the app open.
 3. **Real data from the client:** catalogue and photos (to S3-compatible storage), branch names, addresses, phone numbers, coordinates and hours, head office phone (`HEAD_OFFICE_PHONE`), footer contacts, return window, Terms/Privacy/Refund policy text, delivery-fee rule, official logo artwork.
 4. **Mobile designs:** shopper and admin frames are desktop (1440px). The build is responsive, but phone layouts haven't been designed. The rider app is phone-first, as designed.
@@ -31,10 +32,10 @@ What this first build covers and what's left, in a sensible order.
 
 ## Open questions for the client
 
-- Payment gateway: building on Paystack (Toyin's account for testing). Is Sidi and Sons' own Paystack account ready, and can shoppers be asked for an email (Paystack sends receipts to it)?
+- Payment gateway: building on Paystack (Toyin's account for testing). Is Base Point's own Paystack account ready, and can shoppers be asked for an email (Paystack sends receipts to it)?
 - "Mobile money" on the design: Paystack only offers it in Ghana and Kenya. For Nigeria, replace it with USSD or "Pay with bank"? Until then that option shows every channel the account has.
 - Delivery fee rule: staff now set it in Admin → Settings (seeded with the design's ₦300 + ₦215/km, rounded to ₦100, between ₦700 and ₦3,000). Is that the real rule? Maximum distance is still a placeholder (25km).
-- Should SIDI10 really be first-order only, as the cart copy says?
+- Should BASE10 really be first-order only, as the cart copy says?
 - Dispatch companies: which ones (the seed uses "[Dispatch company A]" and "[Dispatch company B]"), their usual fee per delivery, and whether any offer a booking API worth connecting later.
-- Card (POS) on delivery: whose POS terminals do the riders carry, and how does the money reach Sidi and Sons?
+- Card (POS) on delivery: whose POS terminals do the riders carry, and how does the money reach Base Point?
 - The sign-in design includes email + password and Google as well as phone codes. All three are built; does the client want all three?

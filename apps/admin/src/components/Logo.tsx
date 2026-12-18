@@ -1,16 +1,6 @@
-import Image from "next/image";
+import { BasePointLogo, type LogoTone } from "@sidi/ui";
 
-/** "Logo / Horizontal" from the design (interim artwork, same files as the storefront). */
-export function Logo({ className }: { className?: string }) {
-  return (
-    <Image
-      src="/brand/logo-horizontal.png"
-      alt="Sidi and Sons Supermarket"
-      width={206}
-      height={36}
-      priority
-      className={className}
-      style={{ display: "block", height: "auto" }}
-    />
-  );
+/** The Base Point logo for the admin. */
+export function Logo({ className, tone = "light" }: { className?: string; tone?: LogoTone }) {
+  return <BasePointLogo size={36} tone={tone} className={className} />;
 }

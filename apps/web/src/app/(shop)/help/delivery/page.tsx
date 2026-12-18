@@ -17,7 +17,7 @@ export default async function DeliveryHelpPage() {
       <InfoSection id="delivery" title="Delivery">
         <ul>
           <li>
-            Our riders deliver from the nearest Sidi &amp; Sons branch, usually {DELIVERY_ETA_MINUTES.min} to{" "}
+            Our riders deliver from the nearest Base Point branch, usually {DELIVERY_ETA_MINUTES.min} to{" "}
             {DELIVERY_ETA_MINUTES.max} minutes after your order is packed.
           </li>
           <li>
