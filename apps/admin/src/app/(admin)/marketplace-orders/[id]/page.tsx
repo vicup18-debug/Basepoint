@@ -121,7 +121,7 @@ export default function ParcelPage() {
         <dl className={styles.sums}>
           <dt>Items</dt>
           <dd>{formatNaira(data.money.subtotal)}</dd>
-          <dt>Commission kept by Sidi</dt>
+          <dt>Commission kept by Base Point</dt>
           <dd>{formatNaira(data.money.commission)}</dd>
           <dt>Owed to the shop</dt>
           <dd>{formatNaira(data.money.net)}</dd>

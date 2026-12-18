@@ -56,7 +56,7 @@ export class VendorAuthController {
   ) {}
 
   /**
-   * "Sell on Sidi": creates the owner's account, the shop (status "applied") and signs them in
+   * "Sell on Base Point": creates the owner's account, the shop (status "applied") and signs them in
    * so they can finish onboarding. It never touches an existing account: an email that is
    * already registered (shopper, staff or vendor) is refused, so nobody can take over an account.
    */

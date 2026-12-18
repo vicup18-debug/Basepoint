@@ -23,9 +23,6 @@ importers:
       '@fontsource-variable/manrope':
         specifier: 5.2.8
         version: 5.2.8
-      '@fontsource-variable/plus-jakarta-sans':
-        specifier: 5.2.8
-        version: 5.2.8
       '@sidi/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -115,9 +112,6 @@ importers:
       '@fontsource-variable/manrope':
         specifier: 5.2.8
         version: 5.2.8
-      '@fontsource-variable/plus-jakarta-sans':
-        specifier: 5.2.8
-        version: 5.2.8
       '@sidi/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -155,9 +149,6 @@ importers:
       '@fontsource-variable/manrope':
         specifier: 5.2.8
         version: 5.2.8
-      '@fontsource-variable/plus-jakarta-sans':
-        specifier: 5.2.8
-        version: 5.2.8
       '@sidi/shared':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -193,9 +184,6 @@ importers:
   apps/web:
     dependencies:
       '@fontsource-variable/manrope':
-        specifier: 5.2.8
-        version: 5.2.8
-      '@fontsource-variable/plus-jakarta-sans':
         specifier: 5.2.8
         version: 5.2.8
       '@sidi/shared':
@@ -616,9 +604,6 @@ packages:
 
   '@fontsource-variable/manrope@5.2.8':
     resolution: {integrity: sha512-nc9lOuCRz73UHnovDE2bwXUdghE2SEOc7Aii0qGe3CLyE03W1a7VnY5Z6euRiapiKbCkGS+eXbY3s/kvWeGeSw==}
-
-  '@fontsource-variable/plus-jakarta-sans@5.2.8':
-    resolution: {integrity: sha512-iQecBizIdZxezODNHzOn4SvvRMrZL/S8k4MEXGDynCmUrImVW0VmX+tIAMqnADwH4haXlHSXqMgU6+kcfBQJdw==}
 
   '@img/colour@1.1.0':
     resolution: {integrity: sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ==}
@@ -2729,8 +2714,6 @@ snapshots:
     optional: true
 
   '@fontsource-variable/manrope@5.2.8': {}
-
-  '@fontsource-variable/plus-jakarta-sans@5.2.8': {}
 
   '@img/colour@1.1.0':
     optional: true

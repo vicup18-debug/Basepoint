@@ -162,7 +162,7 @@ export default function OrderPage() {
         <dl className={styles.sums}>
           <dt>Items</dt>
           <dd>{formatNaira(order.money.subtotal)}</dd>
-          <dt>Sidi commission ({order.money.commissionRateBps / 100}%)</dt>
+          <dt>Base Point commission ({order.money.commissionRateBps / 100}%)</dt>
           <dd>− {formatNaira(order.money.commission)}</dd>
           <dt className={styles.total}>You earn</dt>
           <dd className={styles.total}>{formatNaira(order.money.net)}</dd>

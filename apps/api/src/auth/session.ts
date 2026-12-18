@@ -52,7 +52,7 @@ export function readCookie(header: string | undefined, name: string): string | n
 
 function cookieOptions(maxAgeSeconds: number): string {
   const parts = [`Path=/`, `HttpOnly`, `SameSite=Lax`, `Max-Age=${maxAgeSeconds}`];
-  // In production the storefront and API share a parent domain, e.g. COOKIE_DOMAIN=.sidiandsons.com
+  // In production the storefront and API share a parent domain, e.g. COOKIE_DOMAIN=basepoint.name.ng
   const domain = process.env.COOKIE_DOMAIN?.trim();
   if (domain) parts.push(`Domain=${domain}`);
   if (process.env.NODE_ENV === "production") parts.push("Secure");

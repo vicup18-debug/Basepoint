@@ -1,11 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { AlertCircle, Tag } from "lucide-react";
 import { looksLikeEmail, type AuthStepDto, type ShopperDto } from "@sidi/shared";
-import { Button, Checkbox, Dialog, TextField } from "@sidi/ui";
+import { BasePointLogo, Button, Checkbox, Dialog, TextField } from "@sidi/ui";
 import { ApiError, storeApi } from "@/lib/api";
 import { CodeInput } from "./CodeInput";
 import styles from "./Auth.module.css";
@@ -25,7 +24,7 @@ const messageOf = (error: unknown) =>
   error instanceof ApiError ? error.message : "Something went wrong. Please try again.";
 
 /**
- * The sign-in dialogs from the design: "Welcome to Sidi & Sons", "Enter your code",
+ * The sign-in dialogs from the design: "Welcome to Base Point", "Enter your code",
  * "Welcome back" (password), "Create your account" and "Reset your password".
  */
 export function AuthDialog({
@@ -60,7 +59,7 @@ export function AuthDialog({
 
   return (
     <Dialog labelledBy={headingId} onClose={onClose} width={screen.name === "create" ? 500 : 480} centered>
-      <Image className={styles.mark} src="/brand/logo-mark.png" alt="" width={65} height={32} />
+      <BasePointLogo size={36} className={styles.mark} />
       {screen.name === "start" && (
         <StartScreen
           headingId={headingId}
@@ -190,7 +189,7 @@ function StartScreen({
 
   return (
     <>
-      <Heading id={headingId} title="Welcome to Sidi & Sons">
+      <Heading id={headingId} title="Welcome to Base Point">
         Use your phone number or email to sign in or create an account.
       </Heading>
       <form className={styles.form} onSubmit={submit} noValidate>
@@ -471,7 +470,7 @@ function CreateScreen({
       </form>
       <p className={styles.offer}>
         <Tag aria-hidden strokeWidth={2} />
-        Your first order gets 10% off with SIDI10
+        Your first order gets 10% off with BASE10
       </p>
     </>
   );

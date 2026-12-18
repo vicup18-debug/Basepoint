@@ -196,7 +196,7 @@ export class AdminPromotionsController {
   @Get("generate-code")
   async generate() {
     for (;;) {
-      const code = `SIDI${randomBytes(3)
+      const code = `BASE${randomBytes(3)
         .toString("hex")
         .toUpperCase()
         .replace(/[0O1I]/g, "7")}`;

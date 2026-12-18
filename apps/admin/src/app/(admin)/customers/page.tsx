@@ -40,7 +40,7 @@ export default function CustomersPage() {
     <>
       <PageHeader
         title="Customers"
-        subtitle="People with a Sidi & Sons account."
+        subtitle="People with a Base Point account."
         actions={
           <a
             href={downloadUrl(`/admin/customers/export${qs({ tab, branch })}`)}

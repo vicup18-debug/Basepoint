@@ -1,40 +1,46 @@
 /*
- * Sidi and Sons design system tokens.
- * Source: Figma "Soma concept" > Sidi & Sons > Foundations (Colour; Type, spacing, radius, shadow).
- * Names mirror the Figma variables (bg/brand -> --color-bg-brand). Use semantic tokens in
- * components, never raw hex values.
+ * Base Point design tokens: black and gold.
+ * Names keep the original semantic scheme (bg/brand -> --color-bg-brand) so components
+ * don't change. Use semantic tokens in components, never raw hex values.
+ *
+ * Palette: Onyx #0B0B0C, Graphite #1F1E1C, Gold #C9A24B, Bronze #7A5C14 (gold text on light),
+ * Champagne #F3EAD3, Ivory #FAF7F0.
  */
 :root {
-  /* Brand and action. Blue carries navigation and brand presence; red is for offers. */
-  --color-bg-brand: #073b9c; /* blue/600 */
-  --color-bg-brand-hover: #062f7e; /* blue/700 */
-  --color-bg-brand-subtle: #eef3fc; /* blue/50 */
-  --color-bg-accent: #e21b2d; /* red/500 */
+  /* Brand and action. Onyx carries navigation and brand presence; gold is the single
+     highlight (one gold primary button per screen); red stays for offers only. */
+  --color-bg-brand: #0b0b0c; /* onyx */
+  --color-bg-brand-hover: #1f1e1c; /* graphite */
+  --color-bg-brand-subtle: #f6efdc; /* champagne, light */
+  --color-bg-accent: #e21b2d; /* red/500: offers only */
   --color-bg-accent-hover: #c21424; /* red/600 */
   --color-bg-accent-subtle: #fdecee; /* red/50 */
-  --color-bg-action: #073b9c;
-  --color-bg-action-hover: #062f7e;
-  --color-bg-action-tonal: #eef3fc;
-  --color-bg-action-tonal-hover: #dfe8f9;
+  --color-bg-action: #c9a24b; /* gold: the primary button */
+  --color-bg-action-hover: #b8913c;
+  --color-bg-action-tonal: #f3ead3; /* champagne */
+  --color-bg-action-tonal-hover: #eaddb8;
+  --color-bg-highlight: #c9a24b; /* gold: logo point, small highlights */
 
-  /* Surfaces. Light backgrounds keep product photos and prices easy to scan. */
-  --color-bg-page: #f8f9fc; /* gray/25 */
-  --color-bg-surface: #ffffff; /* gray/0 */
-  --color-bg-subtle: #f2f4f8; /* gray/50 */
-  --color-bg-muted: #e6e9f0; /* gray/100 */
-  --color-bg-disabled: #e6e9f0;
-  --color-bg-footer: #dce6f8;
-  --color-bg-card-dark: #0a1b3d; /* blue/950: saved bank cards */
-  --color-bg-overlay: rgba(18, 22, 32, 0.48);
+  /* Surfaces. Warm ivory keeps product photos and prices easy to scan. */
+  --color-bg-page: #faf7f0; /* ivory */
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f4f0e6;
+  --color-bg-muted: #e8e3d6;
+  --color-bg-disabled: #e8e3d6;
+  --color-bg-footer: #f3ead3; /* champagne */
+  --color-bg-card-dark: #1f1e1c; /* graphite: saved bank cards */
+  --color-bg-overlay: rgba(11, 11, 12, 0.5);
 
-  /* Text. Regular prices use text-primary; text-offer is for sale prices and discounts only. */
-  --color-text-primary: #121620; /* gray/900 */
-  --color-text-secondary: #4a5263; /* gray/600 */
-  --color-text-tertiary: #636c7e; /* gray/500 */
-  --color-text-disabled: #8a93a5; /* gray/400 */
-  --color-text-brand: #073b9c; /* blue/600 */
+  /* Text. Regular prices use text-primary; text-offer is for sale prices and discounts only.
+     text-brand is bronze: gold, darkened to stay readable on light backgrounds. */
+  --color-text-primary: #0b0b0c;
+  --color-text-secondary: #4a463c;
+  --color-text-tertiary: #5e5a50;
+  --color-text-disabled: #9a9484;
+  --color-text-brand: #7a5c14; /* bronze */
   --color-text-offer: #e21b2d; /* red/500 */
-  --color-text-on-brand: #ffffff;
+  --color-text-on-brand: #faf7f0; /* ivory, on onyx */
+  --color-text-on-action: #0b0b0c; /* onyx, on gold */
 
   /* Status. Error is a deeper crimson, always with an icon and message, never a solid button fill. */
   --color-text-success: #067647; /* green/600 */
@@ -44,18 +50,18 @@
   --color-bg-warning-subtle: #fffaeb; /* amber/50 */
   --color-text-error: #b42318; /* crimson/600 */
   --color-bg-error-subtle: #fef3f2; /* crimson/50 */
-  --color-status-online: #4cd980; /* green/400: the rider's "On duty" dot on blue */
+  --color-status-online: #4cd980; /* green/400: the rider's "On duty" dot on dark */
 
   /* Borders */
-  --color-border-default: #d5dae3; /* gray/200 */
-  --color-border-strong: #b3bac8; /* gray/300 */
-  --color-border-subtle: #e6e9f0; /* gray/100 */
-  --color-border-focus: #3f70c8; /* blue/400 */
+  --color-border-default: #d9d2bf;
+  --color-border-strong: #b8b09a;
+  --color-border-subtle: #eae4d3;
+  --color-border-focus: #a8832f; /* dark gold */
   --color-border-error: #b42318; /* crimson/600 */
-  --color-border-brand: #073b9c;
+  --color-border-brand: #0b0b0c;
 
-  /* Type. Plus Jakarta Sans for headings and promotions; Manrope for product info, prices and UI. */
-  --font-heading: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Type. One family, Manrope: ExtraBold for headings, Medium and Semibold for UI. */
+  --font-heading: "Manrope Variable", "Manrope", system-ui, sans-serif;
   --font-body: "Manrope Variable", "Manrope", system-ui, sans-serif;
 
   /* Spacing scale (space/N = N x 4px) */
@@ -79,11 +85,11 @@
   --radius-full: 999px;
 
   /* Shadow */
-  --shadow-small: 0 1px 3px rgba(18, 23, 33, 0.06), 0 1px 2px rgba(18, 23, 33, 0.04);
-  --shadow-medium: 0 8px 24px -4px rgba(18, 23, 33, 0.08);
-  --shadow-large: 0 24px 48px -12px rgba(18, 23, 33, 0.18);
+  --shadow-small: 0 1px 3px rgba(11, 11, 12, 0.06), 0 1px 2px rgba(11, 11, 12, 0.04);
+  --shadow-medium: 0 8px 24px -4px rgba(11, 11, 12, 0.08);
+  --shadow-large: 0 24px 48px -12px rgba(11, 11, 12, 0.18);
 
-  --focus-ring: 0 0 0 3px rgba(63, 112, 200, 0.35);
+  --focus-ring: 0 0 0 3px rgba(201, 162, 75, 0.55);
 }
 
 /* Type scale, as text styles in Figma. */

@@ -20,10 +20,10 @@ export interface EmailMessage {
 export class MessagingService {
   private readonly logger = new Logger("Messaging");
   private readonly termiiKey = process.env.TERMII_API_KEY?.trim() || null;
-  private readonly termiiSender = process.env.TERMII_SENDER_ID?.trim() || "SidiSons";
+  private readonly termiiSender = process.env.TERMII_SENDER_ID?.trim() || "BasePoint";
   private readonly termiiBase = (process.env.TERMII_BASE_URL?.trim() || "https://api.ng.termii.com").replace(/\/$/, "");
   private readonly resendKey = process.env.RESEND_API_KEY?.trim() || null;
-  private readonly emailFrom = process.env.EMAIL_FROM?.trim() || "Sidi and Sons <orders@sidiandsons.example>";
+  private readonly emailFrom = process.env.EMAIL_FROM?.trim() || "Base Point <orders@basepoint.name.ng>";
 
   get smsEnabled(): boolean {
     return this.termiiKey !== null;

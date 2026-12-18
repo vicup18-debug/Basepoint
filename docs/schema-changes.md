@@ -13,7 +13,7 @@ The database follows the Backend Schema draft v1 (Sept 2026) and the later Roles
 | `categories`       | `image_url`, `sort_order`                        | Round sidebar thumbnails and their order                            |
 | `addresses`        | `name`, `full_name`, `phone`, `area`, `landmark` | Fields on the "Add a new address" form                              |
 | `orders`           | `payment_method`, `note`, `delivery_distance_km` | Review and pay step, delivery note, "Delivery (4.2km)"              |
-| `promotions`       | `first_order_only`                               | SIDI10 is "10% off your first order"                                |
+| `promotions`       | `first_order_only`                               | BASE10 is "10% off your first order"                                |
 | `saved_items`      | new table                                        | "Saved items" in the sidebar                                        |
 | `order_number_seq` | sequence                                         | Race-free order numbers: SS-1001, SS-1002, …                        |
 

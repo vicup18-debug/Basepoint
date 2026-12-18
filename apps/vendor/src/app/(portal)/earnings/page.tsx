@@ -52,7 +52,7 @@ export default function EarningsPage() {
     <>
       <PageHeader
         title="Earnings"
-        subtitle="Your sales, less Sidi's commission. Delivery fees go to the dispatch company."
+        subtitle="Your sales, less Base Point's commission. Delivery fees go to the dispatch company."
       />
 
       <dl className={styles.balances}>

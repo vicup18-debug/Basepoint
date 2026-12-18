@@ -156,24 +156,24 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
       case "order_placed":
         return {
           subject: `Order ${n} is in`,
-          text: `Sidi and Sons: order ${n} (${total}) is in. We'll text you as it's packed and on its way.`,
+          text: `Base Point: order ${n} (${total}) is in. We'll text you as it's packed and on its way.`,
         };
       case "payment_confirmed":
         return {
           subject: `Receipt for order ${n}`,
-          text: `Sidi and Sons: we've received your payment of ${total} for order ${n}. Our team is picking your items now.`,
+          text: `Base Point: we've received your payment of ${total} for order ${n}. Our team is picking your items now.`,
         };
       case "packed":
         return {
           subject: `Order ${n} is packed`,
-          text: `Sidi and Sons: order ${n} is packed and waiting for a rider.`,
+          text: `Base Point: order ${n} is packed and waiting for a rider.`,
         };
       case "ready_for_pickup": {
         const [branch] = await this.db.select().from(branches).where(eq(branches.id, order.branchId));
         const where = branch ? branchLabel(branch) : "the store";
         return {
           subject: `Order ${n} is ready for pickup`,
-          text: `Sidi and Sons: order ${n} is ready for pickup at ${where}. Bring your order number.`,
+          text: `Base Point: order ${n} is ready for pickup at ${where}. Bring your order number.`,
         };
       }
       case "dispatched": {
@@ -183,18 +183,18 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
           .innerJoin(riders, eq(riders.id, deliveries.riderId))
           .where(eq(deliveries.orderId, order.id));
         const who = rider ? ` with ${rider.name.split(" ")[0]} (${displayPhone(rider.phone)})` : "";
-        return { subject: `Order ${n} is on the way`, text: `Sidi and Sons: order ${n} is on the way${who}.` };
+        return { subject: `Order ${n} is on the way`, text: `Base Point: order ${n} is on the way${who}.` };
       }
       case "delivered":
         return {
           subject: `Order ${n} was ${order.fulfillmentType === "pickup" ? "collected" : "delivered"}`,
-          text: `Sidi and Sons: order ${n} was ${order.fulfillmentType === "pickup" ? "collected" : "delivered"}. Thank you for shopping with us.`,
+          text: `Base Point: order ${n} was ${order.fulfillmentType === "pickup" ? "collected" : "delivered"}. Thank you for shopping with us.`,
         };
       case "refund_sent": {
         const amount = formatNaira(nairaToKobo(order.refundedAmount));
         return {
           subject: `Refund of ${amount} for order ${n}`,
-          text: `Sidi and Sons: we've refunded ${amount} for order ${n}, for items that weighed less or weren't available. It usually shows within 3 to 5 working days.`,
+          text: `Base Point: we've refunded ${amount} for order ${n}, for items that weighed less or weren't available. It usually shows within 3 to 5 working days.`,
         };
       }
       case "cancelled": {
@@ -205,7 +205,7 @@ export class NotificationsService implements OnModuleInit, OnModuleDestroy {
             : " Any payment taken will be refunded to you within 5 working days.";
         return {
           subject: `Order ${n} was cancelled`,
-          text: `Sidi and Sons: order ${n} was cancelled.${note}${refund}`,
+          text: `Base Point: order ${n} was cancelled.${note}${refund}`,
         };
       }
       default:

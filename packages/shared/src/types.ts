@@ -264,7 +264,7 @@ export interface ShopperDto {
   defaultAddressArea: string | null;
   phoneVerified: boolean;
   hasPassword: boolean;
-  /** No paid orders yet: the SIDI10 first-order offer applies. */
+  /** No paid orders yet: the BASE10 first-order offer applies. */
   isNewCustomer: boolean;
 }
 

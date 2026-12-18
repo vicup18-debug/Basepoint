@@ -1,22 +1,19 @@
-import Image from "next/image";
 import Link from "next/link";
+import { BasePointLogo, type LogoTone } from "@sidi/ui";
 
-/**
- * Interim lockup from the Figma file ("Logo / Horizontal" and "Logo / Mark").
- * Swap the files in public/brand when Sidi and Sons supplies the official artwork.
- */
-export function Logo({ variant = "horizontal", className }: { variant?: "horizontal" | "mark"; className?: string }) {
-  const horizontal = variant === "horizontal";
+/** The Base Point logo as a link home. `mark` shows the square mark alone (collapsed sidebar, small spaces). */
+export function Logo({
+  variant = "horizontal",
+  tone = "light",
+  className,
+}: {
+  variant?: "horizontal" | "mark";
+  tone?: LogoTone;
+  className?: string;
+}) {
   return (
-    <Link href="/" className={className} aria-label="Sidi and Sons Supermarket, home">
-      <Image
-        src={horizontal ? "/brand/logo-horizontal.png" : "/brand/logo-mark.png"}
-        alt=""
-        width={horizontal ? 206 : 81}
-        height={horizontal ? 36 : 40}
-        priority
-        style={{ display: "block", height: "auto" }}
-      />
+    <Link href="/" className={className} aria-label="Base Point, home">
+      <BasePointLogo size={variant === "mark" ? 40 : 36} markOnly={variant === "mark"} tone={tone} />
     </Link>
   );
 }

@@ -157,7 +157,7 @@ export function CartPage() {
             </li>
             <li>
               <Truck aria-hidden strokeWidth={2} />
-              Delivered from the Sidi &amp; Sons store, or pick it up
+              Delivered from the Base Point store, or pick it up
             </li>
           </ul>
         </aside>

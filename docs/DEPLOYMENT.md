@@ -139,7 +139,7 @@ Be aware of these before launch:
 
 - **One API instance only.** Uploaded files are on the service's disk and the rate limiter is in memory, so the API can't be scaled out, and each deploy restarts it briefly. Move photos and documents to private object storage and the rate limiter to Redis before you grow.
 - **Back up the disk as well as the database.** The vendors' KYC documents live only on the disk. Render can snapshot disks: check it's on.
-- **The apps still say "Sidi".** The names, emails, texts and logo across the apps come from the original store. Rebranding to Basepoint is a separate piece of work, and the Sidi brand belongs to your client.
+- **Internal names still say "Sidi".** Everything shoppers, staff, vendors and riders see now says Base Point (black and gold, new logo). What still says Sidi is internal: the `@sidi/*` package names, cookie names (`sidi_session` and friends), database name and dev logins, the seeded `Sidi Marketplace` branch (created by migration 0007, so it needs a new migration to rename), and the seeded demo data. The Figma frames in `docs/design/` still show the original Sidi look.
 - **The shop (`apps/web`) hasn't been updated for marketplace carts.** Checkout works through the API, but the shop's pages don't yet show a cart split by seller.
 - **Delivery is recorded by hand** in the admin (collected, delivered). The rider app isn't connected to marketplace parcels.
 - **Not built yet:** customer returns, a password reset page and team invites for vendors, and email verification.

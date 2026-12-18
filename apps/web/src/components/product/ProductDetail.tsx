@@ -18,7 +18,7 @@ import { useSaved } from "@/lib/saved";
 import { useSession } from "@/lib/session";
 import styles from "./ProductPage.module.css";
 
-// PLACEHOLDER until Sidi and Sons confirms its returns policy (the design shows "[Return window]").
+// PLACEHOLDER until Base Point confirms its returns policy (the design shows "[Return window]").
 
 /** The top card (gallery, price, options, add to cart) and the "Delivery and returns" panel. */
 export function ProductDetail({ detail }: { detail: ProductDetailDto }) {
@@ -190,7 +190,7 @@ export function ProductDetail({ detail }: { detail: ProductDetailDto }) {
             showFirstOrderOffer && (
               <p className={cx(styles.note, styles.noteSuccess)}>
                 <Tag aria-hidden strokeWidth={2} />
-                New customers get 10% off their first order with SIDI10
+                New customers get 10% off their first order with BASE10
               </p>
             )
           )}
@@ -305,7 +305,7 @@ function DeliveryPanel({ variantId, returnWindowHours }: { variantId: string; re
         <div>
           <p className={styles.deliveryTitle}>Pickup in store: free</p>
           <p className={styles.deliveryText}>
-            Choose a Sidi &amp; Sons branch at checkout. Ready in about {PICKUP_READY_MINUTES} minutes.
+            Choose a Base Point branch at checkout. Ready in about {PICKUP_READY_MINUTES} minutes.
           </p>
         </div>
       </div>

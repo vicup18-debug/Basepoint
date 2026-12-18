@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { CartProvider } from "@/lib/cart";
 import { SavedProvider } from "@/lib/saved";
@@ -10,15 +9,14 @@ import { serverApi } from "@/lib/server-api";
 
 export const metadata: Metadata = {
   title: {
-    default: "Sidi and Sons Supermarket",
-    template: "%s | Sidi and Sons",
+    default: "Base Point",
+    template: "%s | Base Point",
   },
-  description: "Everything you need, under one roof. Groceries and more, delivered to your door or ready for pickup.",
-  icons: { icon: "/brand/logo-mark.png" },
+  description: "Everyday goods, a solid start. Delivered to your door or ready for pickup.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#073b9c",
+  themeColor: "#0b0b0c",
   width: "device-width",
   initialScale: 1,
 };

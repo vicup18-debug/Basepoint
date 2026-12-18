@@ -58,14 +58,14 @@ export class RiderService {
   /** "Send code": only numbers staff registered in Riders (riders from the dispatch companies). */
   async start(phoneInput: string) {
     const phone = normalisePhone(phoneInput);
-    if (!phone) throw new BadRequestException("Enter the phone number Sidi & Sons registered for you.");
+    if (!phone) throw new BadRequestException("Enter the phone number Base Point registered for you.");
     const [rider] = await this.db
       .select()
       .from(riders)
       .where(and(eq(riders.phone, phone), eq(riders.isActive, true)));
     if (!rider) {
       throw new UnauthorizedException(
-        "This number isn't registered as a Sidi & Sons rider. Ask the branch that booked you to add it.",
+        "This number isn't registered as a Base Point rider. Ask the branch that booked you to add it.",
       );
     }
     let userId = rider.userId;

@@ -31,7 +31,7 @@ import type { CreateOrderInput, QuoteInput } from "./checkout.schemas";
 export type MarketplaceQuote = QuoteDto & { promotionId: string | null };
 
 export const MIXED_CART_MESSAGE =
-  "Marketplace items and Sidi & Sons groceries are ordered separately for now. Check out one, then the other.";
+  "Marketplace items and Base Point groceries are ordered separately for now. Check out one, then the other.";
 export const NO_COUPONS_MESSAGE = "Coupons can't be used on marketplace items yet.";
 
 /** A cart line with what the order needs to know about where it comes from. */

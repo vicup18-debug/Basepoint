@@ -1,7 +1,7 @@
 {
   "name": "sidi",
   "private": true,
-  "description": "Sidi and Sons Supermarket — online grocery platform (storefront, API, shared UI)",
+  "description": "Base Point — online grocery platform (storefront, API, shared UI)",
   "packageManager": "pnpm@10.28.0",
   "engines": {
     "node": ">=20"

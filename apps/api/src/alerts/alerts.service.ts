@@ -70,7 +70,7 @@ export class AlertsService implements OnModuleInit, OnModuleDestroy {
     if (settings.alerts.newOrderSms) {
       for (const phone of await this.managerPhones(tx, order.branch.id)) {
         await this.messaging
-          .sms({ to: phone, text: `New Sidi and Sons order ${order.order.orderNumber} at ${order.branch.name}.` })
+          .sms({ to: phone, text: `New Base Point order ${order.order.orderNumber} at ${order.branch.name}.` })
           .catch(() => undefined);
       }
     }

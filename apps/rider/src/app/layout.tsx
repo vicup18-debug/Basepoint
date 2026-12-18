@@ -1,12 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import styles from "./phone.module.css";
 
 export const metadata: Metadata = {
-  title: { default: "Sidi & Sons riders", template: "%s · Sidi & Sons riders" },
-  description: "Deliveries for Sidi & Sons riders.",
+  title: { default: "Base Point riders", template: "%s · Base Point riders" },
+  description: "Deliveries for Base Point riders.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon-192.png", apple: "/icon-192.png" },
   appleWebApp: { capable: true, title: "S&S Riders", statusBarStyle: "default" },
@@ -17,7 +16,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#073b9c",
+  themeColor: "#0b0b0c",
 };
 
 /** A phone-width column: the rider app is used on phones, but still opens on a laptop. */

@@ -43,8 +43,8 @@ const at = (iso: string) => new Date(iso);
 export async function seedPromotions(db: Database, categoryIds: Map<string, string>) {
   const list = [
     {
-      code: "SIDI10",
-      description: "10% off your first order above ₦10,000 with SIDI10.",
+      code: "BASE10",
+      description: "10% off your first order above ₦10,000 with BASE10.",
       discountType: "percentage" as const,
       discountValue: "10",
       minOrderValue: "10000",
@@ -214,7 +214,7 @@ export async function seedStaff(db: Database, branchIds: Map<string, string>) {
 
 // ---------- Riders (Riders frame) ----------
 
-// PLACEHOLDER dispatch companies until Sidi and Sons names its delivery partners. There are no
+// PLACEHOLDER dispatch companies until Base Point names its delivery partners. There are no
 // in-house riders: every rider comes from a dispatch company and is paid per delivery.
 const DISPATCH_A = "[Dispatch company A]";
 const DISPATCH_B = "[Dispatch company B]";
@@ -946,7 +946,7 @@ export async function seedDemo(db: Database, branchIds: Map<string, string>, var
         )
     ).map((u) => [u.email!, u.id]),
   );
-  const [sidi10] = await db.select().from(promotions).where(eq(promotions.code, "SIDI10"));
+  const [base10] = await db.select().from(promotions).where(eq(promotions.code, "BASE10"));
 
   for (const demo of ORDERS) {
     const variantOf = (slug: string, option?: string) => variantIds.get(option ? `${slug}:${option}` : slug)!;
@@ -996,7 +996,7 @@ export async function seedDemo(db: Database, branchIds: Map<string, string>, var
         discountAmount: (demo.discount ?? 0).toFixed(2),
         deliveryFee: fee.toFixed(2),
         totalAmount: total.toFixed(2),
-        promotionId: demo.discount ? sidi10!.id : null,
+        promotionId: demo.discount ? base10!.id : null,
         note: demo.note ?? null,
         pickingStartedAt: t("picking"),
         pickingStartedBy: t("picking") ? pickedBy : null,

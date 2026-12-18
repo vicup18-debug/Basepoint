@@ -3,12 +3,12 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Button, TextField } from "@sidi/ui";
+import { BasePointLogo, Button, TextField } from "@sidi/ui";
 import { api } from "@/lib/api";
 import { ErrorNote } from "@/components/ui";
 import styles from "../auth.module.css";
 
-/** "Sell on Sidi: Sign in": the email and password the shop was opened with. */
+/** "Sell on Base Point: Sign in": the email and password the shop was opened with. */
 export default function SignInPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -37,7 +37,7 @@ export default function SignInPage() {
     <main className={styles.page}>
       <form className={styles.card} onSubmit={submit} noValidate>
         <div className={styles.brand}>
-          <strong>Sidi</strong>
+          <BasePointLogo size={32} />
           <span className={styles.tag}>SELLERS</span>
         </div>
         <div className={styles.heading}>
@@ -66,7 +66,7 @@ export default function SignInPage() {
         <p className={styles.fine}>
           New here?{" "}
           <Link href="/apply" className={styles.link}>
-            Apply to sell on Sidi
+            Apply to sell on Base Point
           </Link>
         </p>
       </form>

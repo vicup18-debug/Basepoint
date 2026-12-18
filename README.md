@@ -1,6 +1,6 @@
-# Sidi and Sons Supermarket
+# Base Point
 
-Online grocery platform for Sidi and Sons: a shopper storefront, an admin for staff, a rider app, a backend API and a shared design system, built from the Figma file (Soma concept > Sidi & Sons). Built by Soma Concepts Global Digital Solutions Limited.
+Base Point: an online store and marketplace platform. A shopper storefront, an admin for staff, a rider app, a backend API and a vendor portal, a shared design system, built from the Figma file (Soma concept > Sidi & Sons). Built by Soma Concepts Global Digital Solutions Limited.
 
 | Package           | What it is                                                                                                           |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------- |
@@ -37,9 +37,9 @@ Shoppers sign in with their phone number and a 6-digit SMS code, or with email a
 - **Codes without SMS:** with `AUTH_EXPOSE_CODES="true"` in `apps/api/.env` (development only; ignored in production) the code shows under the code boxes. Without Termii and Resend keys, every SMS, WhatsApp message and email (including password-reset links) is printed in the API's terminal.
 - **Real messages:** `TERMII_API_KEY` and `TERMII_SENDER_ID` (SMS and WhatsApp, [Termii](https://termii.com)); `RESEND_API_KEY` and `EMAIL_FROM` ([Resend](https://resend.com)).
 - **Google:** create an OAuth web client in Google Cloud Console (authorised JavaScript origin: the storefront address) and set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Until then the button says Google sign-in isn't set up.
-- **Production:** set `AUTH_SECRET` to a long random string, and `COOKIE_DOMAIN` (for example `.sidiandsons.com`) so the storefront and API share the sign-in cookie.
+- **Production:** set `AUTH_SECRET` to a long random string, and `COOKIE_DOMAIN` (for example `basepoint.name.ng`) so the storefront and API share the sign-in cookie.
 - **Admin** (http://localhost:3001): staff sign in with their work email and password. Development seed: `grace@sidiandsons.ng` (General Manager) and the branch managers `aisha@`, `yakubu@` and `ngozi@sidiandsons.ng`, all with password `SidiStaff2026!`. Branch managers only see their own branch. For production, set `SEED_STAFF_EMAIL` and `SEED_STAFF_PASSWORD` before `pnpm db:seed` to create the first General Manager, who invites everyone else from Settings → Branches and staff (the invite email links to `ADMIN_URL/accept-invite`). Every order status change follows the same rules (tracker history, rider, refund and restock on cancel, shopper messages), and only Paystack can mark an online order paid.
-- **Riders:** Sidi and Sons has no riders of its own. Riders come from dispatch companies: staff book one by phone or WhatsApp, add them once in Admin → Riders (name, phone, dispatch company, usual fee), then assign them on the order with the fee agreed. The rider gets an SMS with the pickup and drop-off (plus `RIDER_APP_URL` when set). Pay on delivery is by transfer or POS only, never cash; at a pickup counter cash is fine.
+- **Riders:** Base Point has no riders of its own. Riders come from dispatch companies: staff book one by phone or WhatsApp, add them once in Admin → Riders (name, phone, dispatch company, usual fee), then assign them on the order with the fee agreed. The rider gets an SMS with the pickup and drop-off (plus `RIDER_APP_URL` when set). Pay on delivery is by transfer or POS only, never cash; at a pickup counter cash is fine.
 - **Rider app** (http://localhost:3002): any rider staff registered signs in with that phone number and a 6-digit SMS code, then accepts the delivery, collects it, slides to confirm delivery and records how the customer paid. Staff update riders who don't use the app from the order page. Development seed: Musa Ibrahim, `0803 552 1180` (the code shows on screen with `AUTH_EXPOSE_CODES`). On a phone, open the address in Chrome or Safari and choose "Add to home screen". Set `HEAD_OFFICE_PHONE` in `apps/api/.env` for "Call head office".
 
 ## Payments (Paystack)

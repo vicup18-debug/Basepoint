@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Home, LogOut, PackageOpen, ShoppingBag, Store, Wallet } from "lucide-react";
-import { Button, cx } from "@sidi/ui";
+import { BasePointLogo, Button, cx } from "@sidi/ui";
 import { api } from "@/lib/api";
 import { VendorProvider, useVendor } from "@/lib/session";
 import { Loading, Notice, ShopStatus } from "./ui";
@@ -35,7 +35,7 @@ function Frame({ children }: { children: ReactNode }) {
     <div className={styles.frame}>
       <aside className={styles.side}>
         <div className={styles.brand}>
-          <span className={styles.mark}>Sidi</span>
+          <BasePointLogo size={32} />
           <span className={styles.tag}>SELLERS</span>
         </div>
         <nav className={styles.nav} aria-label="Main">

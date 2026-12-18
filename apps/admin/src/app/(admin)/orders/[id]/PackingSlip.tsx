@@ -8,7 +8,7 @@ export function PackingSlip({ order }: { order: AdminOrderDetailDto }) {
     <section className={styles.slip} aria-hidden>
       <header className={styles.slipHead}>
         <div>
-          <p className={styles.slipBrand}>Sidi &amp; Sons Supermarket · {order.branchName} branch</p>
+          <p className={styles.slipBrand}>Base Point · {order.branchName} branch</p>
           <h1>{order.orderNumber}</h1>
           <p>{order.subtitle}</p>
         </div>

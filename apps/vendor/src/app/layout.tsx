@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/manrope";
-import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "Sell on Sidi", template: "%s · Sell on Sidi" },
+  title: { default: "Sell on Base Point", template: "%s · Sell on Base Point" },
   robots: { index: false, follow: false },
 };
 

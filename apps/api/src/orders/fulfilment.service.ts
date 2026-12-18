@@ -427,7 +427,7 @@ export class FulfilmentService {
     await this.messaging
       .sms({
         to: phone,
-        text: `Sidi and Sons delivery ${order.orderNumber}. Pick up: ${row.branch.name} branch, ${row.branch.address}. Drop off: ${drop}.${collect}${riderAppUrl ? ` Rider app: ${riderAppUrl}` : ""}`,
+        text: `Base Point delivery ${order.orderNumber}. Pick up: ${row.branch.name} branch, ${row.branch.address}. Drop off: ${drop}.${collect}${riderAppUrl ? ` Rider app: ${riderAppUrl}` : ""}`,
       })
       .catch((error: unknown) => this.logger.warn(`SMS to rider failed: ${String(error)}`));
   }
@@ -464,7 +464,7 @@ export class FulfilmentService {
 
   /**
    * Delivered: by the rider ("Confirm delivered") or staff. Pay on delivery is by transfer or
-   * POS only: dispatch riders don't carry cash for Sidi and Sons.
+   * POS only: dispatch riders don't carry cash for Base Point.
    */
   async delivered(
     actor: Actor,

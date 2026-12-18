@@ -201,7 +201,7 @@ export class AuthService {
       await this.messaging
         .email({
           to: email,
-          subject: "Reset your Sidi and Sons password",
+          subject: "Reset your Base Point password",
           text: `Hello ${firstName(user.fullName)},\n\nUse this link to set a new password. It works for one hour.\n\n${link}\n\nIf you didn't ask for this, you can ignore this email.`,
         })
         .catch((error: unknown) => this.logger.error(`Reset email to ${email} failed: ${String(error)}`));
@@ -280,7 +280,7 @@ export class AuthService {
     if (!user) {
       const [created] = await this.db
         .insert(users)
-        .values({ fullName: info.name?.trim() || "Sidi shopper", email: verifiedEmail, googleSubject: info.sub })
+        .values({ fullName: info.name?.trim() || "Base Point shopper", email: verifiedEmail, googleSubject: info.sub })
         .returning();
       user = created!;
     }
@@ -366,8 +366,8 @@ export class AuthService {
         to: phone,
         text:
           purpose === "rider_sign_in"
-            ? `Your Sidi and Sons rider code is ${code}. It expires in 10 minutes. Never share it with anyone.`
-            : `Your Sidi and Sons code is ${code}. It expires in 10 minutes. Never share it with anyone.`,
+            ? `Your Base Point rider code is ${code}. It expires in 10 minutes. Never share it with anyone.`
+            : `Your Base Point code is ${code}. It expires in 10 minutes. Never share it with anyone.`,
       })
       .catch((error: unknown) => {
         this.logger.error(`SMS to ${phone} failed: ${String(error)}`);

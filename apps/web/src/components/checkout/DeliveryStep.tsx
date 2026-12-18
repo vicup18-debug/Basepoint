@@ -232,7 +232,7 @@ export function DeliveryStep({
               description={
                 closed
                   ? `Ready to collect from ${closed.readyAt} ${closed.day}.`
-                  : `Collect it from a Sidi & Sons branch. Ready in about ${PICKUP_READY_MINUTES} minutes.`
+                  : `Collect it from a Base Point branch. Ready in about ${PICKUP_READY_MINUTES} minutes.`
               }
               meta="Free"
             />
@@ -440,5 +440,5 @@ function outsideTitle(message: string | null): string {
 
 function outsideText(message: string | null): string {
   const match = message?.match(/^We do not deliver to [^.]+ yet\. (.+)$/);
-  return match?.[1] ?? "You can still order and pick up from a Sidi & Sons branch.";
+  return match?.[1] ?? "You can still order and pick up from a Base Point branch.";
 }

@@ -4,13 +4,13 @@ import { InfoPage, InfoSection, Placeholder } from "@/components/info/InfoPage";
 
 export const metadata: Metadata = { title: "Refund policy" };
 
-/** PLACEHOLDER: the legal text comes from Sidi and Sons. */
+/** PLACEHOLDER: the legal text comes from Base Point. */
 export default function Page() {
   return (
     <InfoPage title="Refund policy" breadcrumb="Refund policy">
       <InfoSection title="Refund policy">
         <p>
-          <Placeholder>[To be provided by Sidi and Sons]</Placeholder> This page will set out when and how refunds are
+          <Placeholder>[To be provided by Base Point]</Placeholder> This page will set out when and how refunds are
           made.
         </p>
         <p>

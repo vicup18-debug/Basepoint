@@ -1,7 +1,4 @@
 .mark {
-  width: 65px !important;
-  height: 32px;
-  object-fit: contain;
   align-self: center;
 }
 .heading {

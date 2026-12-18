@@ -44,7 +44,7 @@ const patchBody = riderBody.partial().extend({ isActive: z.boolean().optional() 
 const listQuery = z.object({ range: z.enum(["today", "7d", "30d"]).default("today"), branch: z.string().optional() });
 
 /**
- * Riders come from dispatch companies (Sidi and Sons has no riders of its own). Staff book a
+ * Riders come from dispatch companies (Base Point has no riders of its own). Staff book a
  * rider by phone or WhatsApp, then assign them to the order; the rider gets an SMS and can
  * follow the delivery in the rider app.
  */

@@ -1,5 +1,5 @@
 /**
- * Sidi and Sons — PostgreSQL schema (Drizzle ORM).
+ * Base Point — PostgreSQL schema (Drizzle ORM).
  *
  * Follows docs/Backend-Schema (Draft v1, Sept 2026) including the later
  * user_branch_assignments and role_permissions additions. Columns added for the

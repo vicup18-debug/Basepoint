@@ -25,7 +25,7 @@ check "reference starts with the order number" "$(echo "$REF" | cut -d- -f1-2)" 
 TX=$(curl -sf "$P/__control/$REF")
 check "Paystack charged the order total in kobo" "$(echo "$TX" | json "d['amount']")" "$(echo "$O" | json "d['total']")"
 check "card shows only the card channel" "$(echo "$TX" | json "d['channels']")" "['card']"
-check "guest gets a placeholder email" "$(echo "$TX" | json "d['email'].endswith('@shoppers.sidiandsons.ng')")" True
+check "guest gets a placeholder email" "$(echo "$TX" | json "d['email'].endswith('@shoppers.basepoint.name.ng')")" True
 check "callback goes to the storefront" "$(echo "$TX" | json "d['callback_url']")" "http://localhost:3000/checkout/callback"
 
 S=$(curl -sf "$B/payments/$REF")
@@ -54,15 +54,15 @@ CODE=$(curl -s -o /dev/null -w '%{http_code}' -X POST "$B/payments/$REF/retry")
 check "paid order can't be paid again (409)" "$CODE" 409
 
 # 4. No webhook (e.g. local dev): the shopper's return verifies with Paystack. Coupon counted on payment.
-USED=$(sql "select times_used from promotions where code = 'SIDI10'")
-O=$(order bank_transfer "$LINES" SIDI10)
+USED=$(sql "select times_used from promotions where code = 'BASE10'")
+O=$(order bank_transfer "$LINES" BASE10)
 REF=$(echo "$O" | json "d['paymentReference']"); NUM=$(echo "$O" | json "d['orderNumber']")
 check "bank transfer shows only transfer" "$(curl -sf "$P/__control/$REF" | json "d['channels']")" "['bank_transfer']"
-check "coupon not counted before payment" "$(sql "select times_used from promotions where code = 'SIDI10'")" "$USED"
+check "coupon not counted before payment" "$(sql "select times_used from promotions where code = 'BASE10'")" "$USED"
 curl -sf -X POST "$P/__control/$REF/succeed?webhook=0" >/dev/null
 check "return page confirms the payment" "$(curl -sf "$B/payments/$REF" | json "d['outcome']")" paid
 check "order is paid without a webhook" "$(sql "select status from orders where order_number = '$NUM'")" paid
-check "coupon counted once paid" "$(sql "select times_used from promotions where code = 'SIDI10'")" "$((USED + 1))"
+check "coupon counted once paid" "$(sql "select times_used from promotions where code = 'BASE10'")" "$((USED + 1))"
 
 # 5. Cancelled on Paystack: try again opens a new attempt for the same order.
 O=$(order mobile_money "[{\"variantId\":\"$MUG\",\"quantity\":1}]")

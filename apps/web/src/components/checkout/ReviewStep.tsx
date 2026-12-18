@@ -177,7 +177,7 @@ export function ReviewStep({
               <strong>
                 {delivery && address
                   ? `Delivery to ${address.name || address.label}`
-                  : `Pickup from ${checkout.pickupBranch?.label ?? "Sidi and Sons"}`}
+                  : `Pickup from ${checkout.pickupBranch?.label ?? "Base Point"}`}
               </strong>
               {delivery && address && <span>{formatAddress(address)}</span>}
             </span>
