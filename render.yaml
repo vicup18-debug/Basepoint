@@ -80,3 +80,14 @@ services:
         sync: false
       - key: SEED_STAFF_PASSWORD
         sync: false
+
+      # Your first store branch, added on the deploy if no store branch exists yet. Without one the shop
+      # has nothing to sell from and shows "getting the shelves ready". You can also add it in the admin.
+      - key: SEED_BRANCH_NAME
+        sync: false
+      - key: SEED_BRANCH_ADDRESS
+        sync: false
+      - key: SEED_BRANCH_CITY
+        value: Kaduna
+      - key: SEED_BRANCH_PHONE
+        sync: false

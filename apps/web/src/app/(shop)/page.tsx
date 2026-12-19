@@ -4,7 +4,7 @@ import { CouponsRow } from "@/components/home/CouponsRow";
 import { PromoTiles } from "@/components/home/PromoTiles";
 import { Welcome } from "@/components/home/Welcome";
 import { ProductSection } from "@/components/product/ProductGrid";
-import { StoreUnavailable } from "@/components/StoreUnavailable";
+import { StoreOpeningSoon, StoreUnavailable } from "@/components/StoreUnavailable";
 import { safely } from "@/lib/api";
 import { serverApi } from "@/lib/server-api";
 import styles from "@/components/home/Home.module.css";
@@ -50,7 +50,9 @@ export default async function HomePage() {
         </>
       )}
 
-      {feed ? (
+      {feed && sections.length === 0 ? (
+        <StoreOpeningSoon />
+      ) : feed ? (
         sections.map((section) => (
           <ProductSection
             key={section.key}
