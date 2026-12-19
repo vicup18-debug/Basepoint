@@ -42,7 +42,10 @@ export function DeliveryStep({
   const [branches, setBranches] = useState<PickupBranchDto[] | null>(null);
   const lastDeliveryFee = useRef<number | null>(null);
   const [waitingToContinue, setWaitingToContinue] = useState(false);
-  const { update, ready, addressChoice, fulfillment, newAddress, pickupBranch } = checkout;
+  const { update, ready, addressChoice, newAddress, pickupBranch } = checkout;
+  // Marketplace items are always delivered, one parcel per shop: there is no pickup for them.
+  const marketplace = cart.checkoutKind === "marketplace";
+  const fulfillment = marketplace ? "delivery" : checkout.fulfillment;
 
   // "Choose a branch": nearest first from the chosen address; the closest is picked to start with.
   const fromKey =
@@ -124,7 +127,7 @@ export function DeliveryStep({
   }, [waitingToContinue, loading]);
 
   if (!cart.ready || !checkout.ready) return null;
-  if (cart.lines.length === 0) {
+  if (cart.checkoutLines.length === 0) {
     return (
       <div style={{ gridColumn: "1 / -1" }}>
         <EmptyState
@@ -142,7 +145,7 @@ export function DeliveryStep({
     );
   }
 
-  const delivery = checkout.fulfillment === "delivery";
+  const delivery = fulfillment === "delivery";
   const outsideArea = delivery && errorCode === "outside_delivery_area";
   // "We are closed for today": the branch packs it when it opens.
   const closed = quote?.afterHours ?? null;
@@ -162,7 +165,9 @@ export function DeliveryStep({
     delivery && !hasAddress
       ? "Add a delivery address to continue."
       : outsideArea
-        ? "We don't deliver to this address yet. Switch to pickup or choose another address."
+        ? marketplace
+          ? "We don't deliver marketplace items to this address yet. Choose another address."
+          : "We don't deliver to this address yet. Switch to pickup or choose another address."
         : !delivery && !contactValid
           ? "Add your name and phone number so we can tell you when it's ready."
           : unavailable
@@ -184,7 +189,11 @@ export function DeliveryStep({
 
   // Keep showing the delivery fee on the Delivery card after switching to pickup.
   if (quote?.distanceKm != null && delivery) lastDeliveryFee.current = quote.deliveryFee;
-  const deliveryMeta = lastDeliveryFee.current !== null ? formatNaira(lastDeliveryFee.current) : "By distance";
+  const deliveryMeta = marketplace
+    ? "Per shop"
+    : lastDeliveryFee.current !== null
+      ? formatNaira(lastDeliveryFee.current)
+      : "By distance";
 
   return (
     <>
@@ -219,23 +228,27 @@ export function DeliveryStep({
               description={
                 closed
                   ? `Delivered ${closed.day === "tomorrow" ? "tomorrow morning" : closed.day}, after we open at ${closed.opensAt}.`
-                  : "Our riders bring it to your door, usually within the hour."
+                  : marketplace
+                    ? "Each shop sends its own parcel by dispatch rider, so you may get more than one delivery."
+                    : "Our riders bring it to your door, usually within the hour."
               }
               meta={deliveryMeta}
             />
-            <OptionCard
-              name="fulfillment"
-              value="pickup"
-              checked={!delivery}
-              onChange={() => update({ fulfillment: "pickup" })}
-              title="Pickup"
-              description={
-                closed
-                  ? `Ready to collect from ${closed.readyAt} ${closed.day}.`
-                  : `Collect it from a Base Point branch. Ready in about ${PICKUP_READY_MINUTES} minutes.`
-              }
-              meta="Free"
-            />
+            {!marketplace && (
+              <OptionCard
+                name="fulfillment"
+                value="pickup"
+                checked={!delivery}
+                onChange={() => update({ fulfillment: "pickup" })}
+                title="Pickup"
+                description={
+                  closed
+                    ? `Ready to collect from ${closed.readyAt} ${closed.day}.`
+                    : `Collect it from a Base Point branch. Ready in about ${PICKUP_READY_MINUTES} minutes.`
+                }
+                meta="Free"
+              />
+            )}
           </div>
         </section>
 
@@ -302,11 +315,19 @@ export function DeliveryStep({
               <div className={styles.notice} role="alert">
                 <AlertCircle aria-hidden strokeWidth={2} />
                 <div>
-                  <p className={styles.noticeTitle}>{outsideTitle(error)}</p>
-                  <p className={styles.noticeText}>{outsideText(error)}</p>
-                  <button type="button" className={styles.noticeLink} onClick={() => update({ fulfillment: "pickup" })}>
-                    Switch to pickup
-                  </button>
+                  <p className={styles.noticeTitle}>
+                    {marketplace ? "We can't deliver there yet" : outsideTitle(error)}
+                  </p>
+                  <p className={styles.noticeText}>{marketplace ? error : outsideText(error)}</p>
+                  {!marketplace && (
+                    <button
+                      type="button"
+                      className={styles.noticeLink}
+                      onClick={() => update({ fulfillment: "pickup" })}
+                    >
+                      Switch to pickup
+                    </button>
+                  )}
                 </div>
               </div>
             ) : (
@@ -397,7 +418,7 @@ export function DeliveryStep({
       <OrderSummary
         quote={quote}
         loading={loading}
-        fulfillment={checkout.fulfillment}
+        fulfillment={fulfillment}
         onEditCart={cart.open}
         action={
           <>
@@ -425,7 +446,8 @@ export function DeliveryStep({
           onCancel={closeForm}
           onSave={saveAddress}
           onDelete={editing.id || editing.values.line1 ? deleteAddress : undefined}
-          onSwitchToPickup={() => update({ fulfillment: "pickup" })}
+          onSwitchToPickup={marketplace ? undefined : () => update({ fulfillment: "pickup" })}
+          deliveryOnly={marketplace}
         />
       )}
     </>

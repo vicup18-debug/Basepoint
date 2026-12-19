@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ShoppingCart, X } from "lucide-react";
 import { formatNaira } from "@sidi/shared";
 import { Button, QuantityStepper } from "@sidi/ui";
-import { useCart } from "@/lib/cart";
+import { useCart, type CartKind } from "@/lib/cart";
 import { CouponField } from "./CouponField";
 import styles from "./CartDrawer.module.css";
 
@@ -37,6 +37,15 @@ export function CartDrawer() {
   const { lines, totals, itemCount } = cart;
   const empty = lines.length === 0;
   const hasWeighed = lines.some((line) => line.soldByWeight);
+  const hasShops = cart.groups.some((group) => group.kind === "marketplace");
+  const marketplaceOnly = hasShops && !cart.mixed && cart.checkoutKind === "marketplace";
+  const kindTotal = (kind: CartKind) =>
+    cart.groups.filter((group) => group.kind === kind).reduce((sum, group) => sum + group.subtotal, 0);
+  const checkOut = (kind: CartKind) => {
+    cart.startCheckout(kind);
+    close();
+    router.push("/checkout");
+  };
 
   return (
     <>
@@ -80,69 +89,113 @@ export function CartDrawer() {
         ) : (
           <>
             <div className={styles.scroll}>
-              <ul className={styles.items}>
-                {lines.map((line) => (
-                  <li key={line.variantId} className={styles.item}>
-                    {line.imageUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- catalog images come from the API host
-                      <img className={styles.photo} src={line.imageUrl} alt="" />
-                    ) : (
-                      <span className={styles.photo} aria-hidden />
-                    )}
-                    <div className={styles.itemText}>
-                      <span className={styles.itemName}>{line.name}</span>
-                      <span className={styles.itemMeta}>
-                        {line.quantity > 1 ? `${line.unitLabel}, ${formatNaira(line.unitPrice)} each` : line.unitLabel}
-                      </span>
-                      <span className={styles.itemPrice}>{formatNaira(line.unitPrice * line.quantity)}</span>
-                    </div>
-                    <QuantityStepper
-                      tone="subtle"
-                      quantity={line.quantity}
-                      itemName={line.name}
-                      onIncrement={() => cart.increment(line.variantId)}
-                      onDecrement={() => cart.decrement(line.variantId)}
-                    />
-                  </li>
-                ))}
-              </ul>
+              {cart.groups.map((group) => (
+                <section key={group.key} aria-label={group.seller ? `Sold by ${group.seller.name}` : undefined}>
+                  {hasShops && (
+                    <p className={styles.groupHead}>
+                      <span>{group.seller ? `Sold by ${group.seller.name}` : "Base Point store"}</span>
+                      <span className={styles.groupMeta}>{formatNaira(group.subtotal)}</span>
+                    </p>
+                  )}
+                  <ul className={styles.items}>
+                    {group.lines.map((line) => (
+                      <li key={line.variantId} className={styles.item}>
+                        {line.imageUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element -- catalog images come from the API host
+                          <img className={styles.photo} src={line.imageUrl} alt="" />
+                        ) : (
+                          <span className={styles.photo} aria-hidden />
+                        )}
+                        <div className={styles.itemText}>
+                          <span className={styles.itemName}>{line.name}</span>
+                          <span className={styles.itemMeta}>
+                            {line.quantity > 1
+                              ? `${line.unitLabel}, ${formatNaira(line.unitPrice)} each`
+                              : line.unitLabel}
+                          </span>
+                          <span className={styles.itemPrice}>{formatNaira(line.unitPrice * line.quantity)}</span>
+                        </div>
+                        <QuantityStepper
+                          tone="subtle"
+                          quantity={line.quantity}
+                          itemName={line.name}
+                          onIncrement={() => cart.increment(line.variantId)}
+                          onDecrement={() => cart.decrement(line.variantId)}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
               <div className={styles.divider} />
-              <CouponField />
-              <div className={styles.summary}>
-                <div className={styles.row}>
-                  <span>Subtotal</span>
-                  <strong>{formatNaira(totals.subtotal)}</strong>
-                </div>
-                {totals.discount > 0 && cart.coupon && (
+              {cart.mixed ? (
+                <div className={styles.summary}>
+                  <p className={styles.note}>
+                    Store groceries and marketplace items are paid for separately. Check out one now, then the other.
+                  </p>
                   <div className={styles.row}>
-                    <span>Coupon {cart.coupon.code}</span>
-                    <strong className={styles.saving}>{formatNaira(-totals.discount)}</strong>
+                    <span>Base Point store</span>
+                    <strong>{formatNaira(kindTotal("store"))}</strong>
                   </div>
-                )}
-                <div className={styles.row}>
-                  <span>Delivery fee</span>
-                  <strong className={styles.muted}>Added at checkout</strong>
+                  <div className={styles.row}>
+                    <span>Marketplace</span>
+                    <strong>{formatNaira(kindTotal("marketplace"))}</strong>
+                  </div>
+                  <p className={styles.note}>Delivery is added at checkout.</p>
                 </div>
-                <div className={styles.divider} />
-                <div className={styles.total}>
-                  <span>Estimated total</span>
-                  <strong>{formatNaira(totals.total)}</strong>
-                </div>
-                <p className={styles.note}>
-                  Delivery fee depends on your address.
-                  {hasWeighed && " Items sold by weight are priced at packing, and we refund any difference."}
-                </p>
-              </div>
+              ) : (
+                <>
+                  {!marketplaceOnly && <CouponField />}
+                  <div className={styles.summary}>
+                    <div className={styles.row}>
+                      <span>Subtotal</span>
+                      <strong>{formatNaira(totals.subtotal)}</strong>
+                    </div>
+                    {totals.discount > 0 && cart.coupon && (
+                      <div className={styles.row}>
+                        <span>Coupon {cart.coupon.code}</span>
+                        <strong className={styles.saving}>{formatNaira(-totals.discount)}</strong>
+                      </div>
+                    )}
+                    <div className={styles.row}>
+                      <span>Delivery fee</span>
+                      <strong className={styles.muted}>Added at checkout</strong>
+                    </div>
+                    <div className={styles.divider} />
+                    <div className={styles.total}>
+                      <span>Estimated total</span>
+                      <strong>{formatNaira(totals.total)}</strong>
+                    </div>
+                    <p className={styles.note}>
+                      {marketplaceOnly
+                        ? "Each shop sends its own parcel, so delivery is charged per shop."
+                        : "Delivery fee depends on your address."}
+                      {hasWeighed && " Items sold by weight are priced at packing, and we refund any difference."}
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
-            <Button
-              fullWidth
-              onClick={() => {
-                close();
-                router.push("/checkout");
-              }}
-            >
-              Checkout
-            </Button>
+            {cart.mixed ? (
+              <>
+                <Button fullWidth onClick={() => checkOut("store")}>
+                  Check out store items
+                </Button>
+                <Button fullWidth variant="secondary" onClick={() => checkOut("marketplace")}>
+                  Check out marketplace items
+                </Button>
+              </>
+            ) : (
+              <Button
+                fullWidth
+                onClick={() => {
+                  close();
+                  router.push("/checkout");
+                }}
+              >
+                Checkout
+              </Button>
+            )}
           </>
         )}
       </div>

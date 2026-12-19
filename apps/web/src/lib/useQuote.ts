@@ -22,27 +22,31 @@ export function useQuote(checkout: CheckoutState & { ready: boolean }, savedAddr
   const requestId = useRef(0);
 
   const address = selectedAddress(checkout, savedAddresses);
+  // Marketplace items are always delivered, one parcel per shop, and take no coupons.
+  const marketplace = cart.checkoutKind === "marketplace";
+  const fulfillment = marketplace ? "delivery" : checkout.fulfillment;
+  const couponCode = marketplace ? undefined : cart.coupon?.code;
   const key = JSON.stringify({
-    lines: cart.lines.map((line) => [line.variantId, line.quantity]),
-    coupon: cart.coupon?.code,
-    fulfillment: checkout.fulfillment,
-    branch: checkout.fulfillment === "pickup" ? checkout.pickupBranch?.id : null,
+    lines: cart.checkoutLines.map((line) => [line.variantId, line.quantity]),
+    coupon: couponCode,
+    fulfillment,
+    branch: fulfillment === "pickup" ? checkout.pickupBranch?.id : null,
     address: address && [address.latitude, address.longitude, address.area, address.city],
   });
 
   useEffect(() => {
-    if (!cart.ready || !checkout.ready || cart.lines.length === 0) return;
+    if (!cart.ready || !checkout.ready || cart.checkoutLines.length === 0) return;
     const id = ++requestId.current;
     setLoading(true);
     const timer = setTimeout(() => {
       storeApi
         .quote({
-          fulfillmentType: checkout.fulfillment,
-          branchId: checkout.fulfillment === "pickup" ? checkout.pickupBranch?.id : undefined,
-          lines: cart.lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
-          couponCode: cart.coupon?.code,
+          fulfillmentType: fulfillment,
+          branchId: fulfillment === "pickup" ? checkout.pickupBranch?.id : undefined,
+          lines: cart.checkoutLines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
+          couponCode,
           address:
-            checkout.fulfillment === "delivery" && address
+            fulfillment === "delivery" && address
               ? { latitude: address.latitude, longitude: address.longitude, area: address.area, city: address.city }
               : undefined,
         })
