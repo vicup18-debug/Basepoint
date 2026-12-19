@@ -39,6 +39,7 @@ import {
   promotions,
   riders,
   rolePermissions,
+  subOrders,
   users,
 } from "../db/schema";
 import { cancelMarketplaceOrder } from "../common/marketplace-stock";
@@ -68,6 +69,40 @@ const NEXT_STATUS: Partial<Record<OrderStatus, OrderStatus[]>> = {
   ready_for_pickup: ["delivered"],
   dispatched: ["delivered"],
 };
+
+type OrderItemRow = FullOrder["items"][number];
+
+function toItemDto(item: OrderItemRow) {
+  return {
+    name: item.productNameSnapshot,
+    productSlug: item.variant.product.slug,
+    variantId: item.variant.id,
+    imageUrl: assetUrl(item.variant.product.imageUrl),
+    quantity: item.quantity,
+    quantityLabel:
+      item.variant.product.soldByWeight && item.quantity === 1
+        ? (packWeight(item.variant.variantName, true) ?? `Qty ${item.quantity}`)
+        : `Qty ${item.quantity}`,
+    soldByWeight: item.variant.product.soldByWeight,
+    lineTotal: nairaToKobo(item.lineTotal),
+  };
+}
+
+const PARCEL_BADGES: Record<string, { statusLabel: string; statusTone: StatusTone }> = {
+  pending_payment: { statusLabel: "Awaiting payment", statusTone: "warning" },
+  awaiting_vendor: { statusLabel: "Waiting for the shop", statusTone: "warning" },
+  accepted: { statusLabel: "Accepted by the shop", statusTone: "brand" },
+  packed: { statusLabel: "Packed", statusTone: "brand" },
+  with_courier: { statusLabel: "On its way", statusTone: "brand" },
+  delivered: { statusLabel: "Delivered", statusTone: "success" },
+  completed: { statusLabel: "Delivered", statusTone: "success" },
+  cancelled: { statusLabel: "Cancelled", statusTone: "error" },
+  disputed: { statusLabel: "Return in progress", statusTone: "warning" },
+};
+
+function parcelBadge(status: string) {
+  return PARCEL_BADGES[status] ?? { statusLabel: status, statusTone: "neutral" as StatusTone };
+}
 
 type FullOrder = NonNullable<Awaited<ReturnType<OrdersService["loadOrder"]>>>;
 
@@ -139,6 +174,7 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
       where,
       with: {
         items: { orderBy: asc(orderItems.position), with: { variant: { with: { product: true } } } },
+        subOrders: { orderBy: asc(subOrders.subOrderNumber), with: { vendor: true } },
         delivery: { with: { rider: { with: { user: true } } } },
         events: { orderBy: asc(orderStatusEvents.createdAt) },
         payments: { orderBy: desc(payments.createdAt) },
@@ -533,18 +569,14 @@ export class OrdersService implements OnModuleInit, OnModuleDestroy {
               hoursLabel: hoursLabel(order.branch, now),
             }
           : null,
-      items: order.items.map((item) => ({
-        name: item.productNameSnapshot,
-        productSlug: item.variant.product.slug,
-        variantId: item.variant.id,
-        imageUrl: assetUrl(item.variant.product.imageUrl),
-        quantity: item.quantity,
-        quantityLabel:
-          item.variant.product.soldByWeight && item.quantity === 1
-            ? (packWeight(item.variant.variantName, true) ?? `Qty ${item.quantity}`)
-            : `Qty ${item.quantity}`,
-        soldByWeight: item.variant.product.soldByWeight,
-        lineTotal: nairaToKobo(item.lineTotal),
+      items: order.items.map(toItemDto),
+      parcels: order.subOrders.map((sub) => ({
+        number: sub.subOrderNumber,
+        shopName: sub.vendor.name,
+        ...parcelBadge(sub.status),
+        items: order.items.filter((item) => item.subOrderId === sub.id).map(toItemDto),
+        subtotal: nairaToKobo(sub.subtotal),
+        deliveryFee: nairaToKobo(sub.deliveryFee),
       })),
       subtotal: nairaToKobo(order.subtotal),
       discount: nairaToKobo(order.discountAmount),

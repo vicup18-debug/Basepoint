@@ -97,7 +97,7 @@ echo "== the quote =="
 Q=$(quote "$(lines "$VARX:1")")
 check "one shop: its parcel has a delivery fee" "$(echo "$Q" | json "len(d['shops']), d['deliveryFee']")" "1 150000"
 check "...the total is the item plus delivery" "$(echo "$Q" | json "d['subtotal'], d['total']")" "1000000 1150000"
-check "...it is the marketplace's order" "$(echo "$Q" | json "d['branchName']")" "Sidi Marketplace"
+check "...it is the marketplace's order" "$(echo "$Q" | json "d['branchName']")" "Base Point Marketplace"
 check "...and the item can be bought" "$(echo "$Q" | json "d['lines'][0]['available']")" True
 check "cash on delivery isn't offered" "$(echo "$Q" | json "d['payOnDeliveryAvailable'], d['paymentMethods']['payOnDelivery']")" "False False"
 Q2=$(quote "$(lines "$VARX:1" "$VARY:2")")
@@ -133,6 +133,9 @@ check "...and the second's" "$(sql "select subtotal || ' ' || commission_amount 
 check "each item belongs to its shop's sub-order" "$(sql "select count(*) from order_items i join sub_orders s on s.id = i.sub_order_id where i.order_id = '$OID'")" 2
 check "the shops' stock is held already" "$(stock "$VARX") $(stock "$VARY")" "4 8"
 check "...and marked as held" "$(sql "select bool_and(stock_reserved) from sub_orders where order_id = '$OID'")" t
+D=$(call GET "/payments/$REF/order")
+check "the order page lists one parcel per shop" "$(echo "$D" | json "[(p['number'].rsplit('-',1)[1], len(p['items']), p['subtotal']) for p in d['parcels']]")" "[('1', 1, 1000000), ('2', 1, 800000)]"
+check "...each waiting for payment" "$(echo "$D" | json "sorted(set(p['statusLabel'] for p in d['parcels']))")" "['Awaiting payment']"
 check "a second shopper sees the lower stock" "$(call GET "/products/$SLUGX" | json "d['variants'][0]['inStock']")" True
 check "no commission or money is booked yet" "$(sql "select count(*) from ledger_entries where sub_order_id in (select id from sub_orders where order_id = '$OID')")" 0
 

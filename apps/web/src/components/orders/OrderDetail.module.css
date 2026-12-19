@@ -255,3 +255,30 @@ a.itemName:hover {
     flex-wrap: wrap;
   }
 }
+
+/* Marketplace orders: one block per shop */
+.parcel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+.parcel:last-of-type {
+  border-bottom: 0;
+}
+.parcelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.parcelName {
+  color: var(--color-text-primary);
+  font: 600 14px/20px var(--font-body);
+}
+.parcelMeta {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font: 400 12px/16px var(--font-body);
+}

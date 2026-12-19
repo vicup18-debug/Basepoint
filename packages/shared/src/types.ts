@@ -412,6 +412,17 @@ export interface OrderItemDto {
   lineTotal: Kobo;
 }
 
+/** One shop's part of a marketplace order: its own status, items and delivery fee. */
+export interface ParcelDto {
+  number: string;
+  shopName: string;
+  statusLabel: string;
+  statusTone: StatusTone;
+  items: OrderItemDto[];
+  subtotal: Kobo;
+  deliveryFee: Kobo;
+}
+
 export interface OrderDetailDto {
   orderNumber: string;
   /** "Thank you, Ada." */
@@ -431,6 +442,8 @@ export interface OrderDetailDto {
   deliveringTo: string | null;
   pickupBranch: { label: string; address: string; hoursLabel: string } | null;
   items: OrderItemDto[];
+  /** One entry per shop for a marketplace order; empty for the store's own orders. */
+  parcels: ParcelDto[];
   subtotal: Kobo;
   discount: Kobo;
   couponCode: string | null;

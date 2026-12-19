@@ -64,6 +64,13 @@
       "when": 1796954761044,
       "tag": "0008_vendor_pickup_address",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797654679560,
+      "tag": "0009_rename_marketplace_branch",
+      "breakpoints": true
     }
   ]
 }

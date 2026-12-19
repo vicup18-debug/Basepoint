@@ -19,6 +19,7 @@ import {
   savedItems,
   sessions,
   staffAlerts,
+  subOrders,
   userBranchAssignments,
   users,
   variantStock,
@@ -90,6 +91,7 @@ export const ordersRelations = relations(orders, ({ one, many }) => ({
   branch: one(branches, { fields: [orders.branchId], references: [branches.id] }),
   address: one(addresses, { fields: [orders.addressId], references: [addresses.id] }),
   items: many(orderItems),
+  subOrders: many(subOrders),
   delivery: one(deliveries, { fields: [orders.id], references: [deliveries.orderId] }),
   payments: many(payments),
   events: many(orderStatusEvents),
@@ -102,6 +104,11 @@ export const orderStatusEventsRelations = relations(orderStatusEvents, ({ one })
 
 export const paymentsRelations = relations(payments, ({ one }) => ({
   order: one(orders, { fields: [payments.orderId], references: [orders.id] }),
+}));
+
+export const subOrdersRelations = relations(subOrders, ({ one }) => ({
+  order: one(orders, { fields: [subOrders.orderId], references: [orders.id] }),
+  vendor: one(vendors, { fields: [subOrders.vendorId], references: [vendors.id] }),
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one }) => ({
