@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, Store, Truck } from "lucide-react";
-import { formatNaira } from "@sidi/shared";
+import { formatNaira, type OrderDetailDto } from "@sidi/shared";
 import { Badge, buttonClassName } from "@sidi/ui";
 import { SignInPrompt } from "@/components/auth/SignInPrompt";
 import { OrderActions } from "@/components/orders/OrderActions";
@@ -20,6 +20,34 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /** "Order tracking". */
+function ItemList({ list }: { list: OrderDetailDto["items"] }) {
+  return (
+    <ul className={styles.items}>
+      {list.map((item) => (
+        <li key={item.variantId}>
+          <span className={styles.photo}>
+            {item.imageUrl && (
+              // eslint-disable-next-line @next/next/no-img-element -- catalogue images come from the API host
+              <img src={item.imageUrl} alt="" />
+            )}
+          </span>
+          <span className={styles.itemText}>
+            {item.productSlug ? (
+              <Link href={`/p/${item.productSlug}`} prefetch={false} className={styles.itemName}>
+                {item.name}
+              </Link>
+            ) : (
+              <span className={styles.itemName}>{item.name}</span>
+            )}
+            <span className={styles.itemMeta}>{item.quantityLabel}</span>
+          </span>
+          <span className={styles.itemPrice}>{formatNaira(item.lineTotal)}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 export default async function OrderPage({ params }: Props) {
   const { orderNumber } = await params;
   const me = await safely(serverApi.me());
@@ -134,29 +162,22 @@ export default async function OrderPage({ params }: Props) {
             <h2 id="items-heading" className={styles.cardTitle}>
               Items
             </h2>
-            <ul className={styles.items}>
-              {order.items.map((item) => (
-                <li key={item.variantId}>
-                  <span className={styles.photo}>
-                    {item.imageUrl && (
-                      // eslint-disable-next-line @next/next/no-img-element -- catalogue images come from the API host
-                      <img src={item.imageUrl} alt="" />
-                    )}
-                  </span>
-                  <span className={styles.itemText}>
-                    {item.productSlug ? (
-                      <Link href={`/p/${item.productSlug}`} prefetch={false} className={styles.itemName}>
-                        {item.name}
-                      </Link>
-                    ) : (
-                      <span className={styles.itemName}>{item.name}</span>
-                    )}
-                    <span className={styles.itemMeta}>{item.quantityLabel}</span>
-                  </span>
-                  <span className={styles.itemPrice}>{formatNaira(item.lineTotal)}</span>
-                </li>
-              ))}
-            </ul>
+            {order.parcels.length > 0 ? (
+              order.parcels.map((parcel) => (
+                <div key={parcel.number} className={styles.parcel}>
+                  <div className={styles.parcelHead}>
+                    <span className={styles.parcelName}>Sold by {parcel.shopName}</span>
+                    <Badge tone={parcel.statusTone}>{parcel.statusLabel}</Badge>
+                  </div>
+                  <ItemList list={parcel.items} />
+                  <p className={styles.parcelMeta}>
+                    Parcel {parcel.number} · Delivery {formatNaira(parcel.deliveryFee)}
+                  </p>
+                </div>
+              ))
+            ) : (
+              <ItemList list={order.items} />
+            )}
             <dl className={styles.rows}>
               <div>
                 <dt>Subtotal</dt>
