@@ -474,7 +474,14 @@ export class CatalogService {
   }
 
   async homeFeed(options: { branchId?: string; shopperId?: string | null }): Promise<HomeFeedDto> {
-    const branch = await this.resolveBranch(options.branchId);
+    let branch;
+    try {
+      branch = await this.resolveBranch(options.branchId);
+    } catch (error) {
+      // A brand-new store has no online branch yet: show an empty Home, not an error.
+      if (!options.branchId && error instanceof NotFoundException) return { sections: [], coupons: [], categories: [] };
+      throw error;
+    }
     const sections: HomeSectionDto[] = [];
 
     if (options.shopperId) {

@@ -38,6 +38,7 @@ All five addresses share `basepoint.name.ng`, so one sign-in cookie (`COOKIE_DOM
    - `PAYSTACK_SECRET_KEY`: your key. **Start with the TEST key** (`sk_test_...`) and only switch to live in step 9.
    - `RESEND_API_KEY`, `TERMII_API_KEY`, `TERMII_SENDER_ID`, `HEAD_OFFICE_PHONE`.
    - `SEED_STAFF_EMAIL`, `SEED_STAFF_NAME`, `SEED_STAFF_PASSWORD`: your own main-admin login. Use a long, unique password.
+   - `SEED_BRANCH_NAME`, `SEED_BRANCH_ADDRESS` (and optionally `SEED_BRANCH_CITY`, `SEED_BRANCH_PHONE`): your first store branch. Without a branch the shop has nothing to sell from and shows "getting the shelves ready". It is only added when no store branch exists, so it is safe on every deploy.
 3. Apply. On the first deploy, `pre-deploy` runs the database migrations and `db:bootstrap`, which creates only what a new marketplace needs: the staff permissions, your main admin, and a starter category list. It never loads demo data and is safe to run on every deploy.
 4. When the deploy is live, open `https://<your-service>.onrender.com/api/v1/health`. It should say `{"status":"ok"}`.
 5. Service → Settings → **Custom Domains** → add `api.basepoint.name.ng` and note the record Render shows you (step 4).

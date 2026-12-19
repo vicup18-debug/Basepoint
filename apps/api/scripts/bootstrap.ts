@@ -1,6 +1,6 @@
 import { eq, sql } from "drizzle-orm";
 import { createDatabase } from "../src/db/client";
-import { categories, rolePermissions } from "../src/db/schema";
+import { branches, categories, rolePermissions } from "../src/db/schema";
 import { loadEnv } from "./env";
 import { PERMISSIONS } from "./permissions";
 import { seedStaff } from "./seed-demo";
@@ -13,6 +13,12 @@ loadEnv();
  * it never overwrites anything that exists, and never loads demo data (the seed does that, for development).
  *
  *   SEED_STAFF_EMAIL / SEED_STAFF_PASSWORD / SEED_STAFF_NAME  the first main admin (needed on the first run only)
+ *
+ *   SEED_BRANCH_NAME / SEED_BRANCH_ADDRESS   your first store branch (optional; added only when no store branch exists)
+ *   SEED_BRANCH_CITY (default Kaduna) / SEED_BRANCH_AREA / SEED_BRANCH_PHONE
+ *
+ * Without an active, online branch the shop has nothing to sell from, so it shows "opening soon".
+ * You can also add branches later in the admin (Settings > Branches).
  *
  * The categories are only added when there are none, so edit them freely afterwards.
  */
@@ -59,6 +65,32 @@ async function main() {
       await seedStaff(db, new Map());
     } else {
       console.log("No SEED_STAFF_PASSWORD set: skipped creating the main admin.");
+    }
+
+    const branchName = process.env.SEED_BRANCH_NAME?.trim();
+    const branchAddress = process.env.SEED_BRANCH_ADDRESS?.trim();
+    const [storeBranches] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(branches)
+      .where(eq(branches.isMarketplace, false));
+    if ((storeBranches?.n ?? 0) > 0) {
+      console.log("A store branch already exists: left as it is.");
+    } else if (branchName && branchAddress) {
+      await db.insert(branches).values({
+        name: branchName,
+        publicName: branchName,
+        address: branchAddress,
+        area: process.env.SEED_BRANCH_AREA?.trim() || null,
+        city: process.env.SEED_BRANCH_CITY?.trim() || "Kaduna",
+        phone: process.env.SEED_BRANCH_PHONE?.trim() || null,
+        offersPickup: true,
+        offersDelivery: true,
+        isOnline: true,
+        isActive: true,
+      });
+      console.log(`Added the first branch: ${branchName}.`);
+    } else {
+      console.log("No store branch yet. Set SEED_BRANCH_NAME and SEED_BRANCH_ADDRESS, or add one in the admin.");
     }
 
     const [existing] = await db.select({ n: sql<number>`count(*)::int` }).from(categories);
