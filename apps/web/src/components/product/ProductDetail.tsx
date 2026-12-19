@@ -99,6 +99,7 @@ export function ProductDetail({ detail }: { detail: ProductDetailDto }) {
               <h1 id="product-title" className={styles.title}>
                 {product.name}
               </h1>
+              {product.seller && <p className={styles.soldBy}>Sold by {product.seller.name}</p>}
             </div>
             <button
               type="button"
@@ -197,13 +198,26 @@ export function ProductDetail({ detail }: { detail: ProductDetailDto }) {
         </div>
       </section>
 
-      <DeliveryPanel variantId={chosen.variantId} returnWindowHours={detail.returnWindowHours} />
+      <DeliveryPanel
+        variantId={chosen.variantId}
+        returnWindowHours={detail.returnWindowHours}
+        sold={Boolean(product.seller)}
+      />
     </div>
   );
 }
 
 /** "Delivery and returns": the fee to the shopper's default address, pickup, and the returns rule. */
-function DeliveryPanel({ variantId, returnWindowHours }: { variantId: string; returnWindowHours: number | null }) {
+function DeliveryPanel({
+  variantId,
+  returnWindowHours,
+  sold,
+}: {
+  variantId: string;
+  returnWindowHours: number | null;
+  /** Sold by a marketplace shop: delivered as its own parcel, no pickup. */
+  sold: boolean;
+}) {
   const { shopper, openSignIn } = useSession();
   const [address, setAddress] = useState<SavedAddressDto | null>(null);
   const [fee, setFee] = useState<number | null>(null);
@@ -303,10 +317,22 @@ function DeliveryPanel({ variantId, returnWindowHours }: { variantId: string; re
           <House aria-hidden strokeWidth={2} />
         </span>
         <div>
-          <p className={styles.deliveryTitle}>Pickup in store: free</p>
-          <p className={styles.deliveryText}>
-            Choose a Base Point branch at checkout. Ready in about {PICKUP_READY_MINUTES} minutes.
-          </p>
+          {sold ? (
+            <>
+              <p className={styles.deliveryTitle}>Sent by the seller</p>
+              <p className={styles.deliveryText}>
+                Marketplace items are delivered to you by dispatch rider, as a separate parcel for each shop. There is
+                no pickup.
+              </p>
+            </>
+          ) : (
+            <>
+              <p className={styles.deliveryTitle}>Pickup in store: free</p>
+              <p className={styles.deliveryText}>
+                Choose a Base Point branch at checkout. Ready in about {PICKUP_READY_MINUTES} minutes.
+              </p>
+            </>
+          )}
         </div>
       </div>
       <div className={styles.deliveryRow}>

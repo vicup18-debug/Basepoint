@@ -41,6 +41,14 @@ export interface ProductDto {
   soldByWeight: boolean;
   inStock: boolean;
   brand: string | null;
+  /** The marketplace shop that sells it; null for the store's own products. */
+  seller: SellerDto | null;
+}
+
+/** A marketplace shop, as shoppers see it on a product and in the cart. */
+export interface SellerDto {
+  id: string;
+  name: string;
 }
 
 export interface FacetCount {

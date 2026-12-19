@@ -23,6 +23,7 @@ export function AddressForm({
   onCancel,
   onDelete,
   onSwitchToPickup,
+  deliveryOnly = false,
 }: {
   initial?: Partial<NewAddress>;
   /** May be async (saving to the account); an error message it throws is shown in the dialog. */
@@ -32,6 +33,8 @@ export function AddressForm({
   onDelete?: () => void | Promise<void>;
   /** At checkout: "Switch to pickup" under the outside-the-delivery-area warning. */
   onSwitchToPickup?: () => void;
+  /** Marketplace items can't be picked up, so the pickup suggestion is left out. */
+  deliveryOnly?: boolean;
 }) {
   const editing = Boolean(initial?.line1);
   const [busy, setBusy] = useState(false);
@@ -250,8 +253,8 @@ export function AddressForm({
               <div>
                 <p className={styles.noticeTitle}>We do not deliver to {city} yet</p>
                 <p className={styles.noticeText}>
-                  You can save this address, but delivery is only within {deliveryCity} for now. You can still order and
-                  pick up from a Base Point branch.
+                  You can save this address, but delivery is only within {deliveryCity} for now.
+                  {deliveryOnly ? "" : " You can still order and pick up from a Base Point branch."}
                 </p>
                 {onSwitchToPickup && (
                   <button

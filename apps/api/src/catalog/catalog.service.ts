@@ -63,7 +63,7 @@ function loadProducts(db: DbOrTx, branchId: string, where?: SQL) {
     with: {
       category: { with: { parent: { with: { parent: true } } } },
       // MARKETPLACE: who sells it (a vendor's stock is counted by shop, the store's own by branch).
-      vendor: { columns: { slug: true } },
+      vendor: { columns: { id: true, slug: true, name: true } },
       variants: {
         where: eq(productVariants.isActive, true),
         orderBy: [desc(productVariants.isDefault), asc(productVariants.price)],
@@ -634,6 +634,7 @@ export function toProductDto(
   const variant = product.variants[0];
   if (!variant) return null;
   const stock = stockOf(product, variant);
+  const isShop = Boolean(product.vendor) && product.vendor!.slug !== HOUSE_VENDOR_SLUG;
   return {
     id: product.id,
     slug: product.slug,
@@ -647,6 +648,7 @@ export function toProductDto(
     soldByWeight: product.soldByWeight,
     inStock: stock > 0,
     brand: product.brand,
+    seller: isShop ? { id: product.vendor!.id, name: product.vendor!.name } : null,
   };
 }
 

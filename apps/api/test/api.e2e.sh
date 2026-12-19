@@ -9,6 +9,7 @@ variant() { echo "$PRODUCTS" | json "[p['variantId'] for p in d['items'] if p['s
 APPLE=$(variant green-apples); MUG=$(variant ceramic-mug); VEG=$(variant mixed-vegetables)
 VIT=$(variant vitamin-d3-supplement); SPICE=$(variant ground-spice-mix)
 LINES="[{\"variantId\":\"$APPLE\",\"quantity\":2},{\"variantId\":\"$MUG\",\"quantity\":1},{\"variantId\":\"$VEG\",\"quantity\":1},{\"variantId\":\"$VIT\",\"quantity\":1}]"
+check "store products have no seller" "$(echo "$PRODUCTS" | json "all(p['seller'] is None for p in d['items'] if p['slug']=='ceramic-mug')")" True
 
 Q=$(curl -sf -X POST "$B/checkout/quote" -H 'content-type: application/json' \
   -d "{\"fulfillmentType\":\"delivery\",\"lines\":$LINES,\"couponCode\":\"base10\",\"address\":{\"latitude\":10.574052,\"longitude\":7.43}}")

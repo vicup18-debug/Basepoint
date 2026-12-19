@@ -68,10 +68,12 @@ export function ReviewStep({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const delivery = checkout.fulfillment === "delivery";
+  const marketplace = cart.checkoutKind === "marketplace";
+  // Marketplace items are always delivered.
+  const delivery = marketplace || checkout.fulfillment === "delivery";
   const address = selectedAddress(checkout, savedAddresses);
   const ready = cart.ready && checkout.ready;
-  const missingStep = ready && (cart.lines.length === 0 || (delivery && !address));
+  const missingStep = ready && (cart.checkoutLines.length === 0 || (delivery && !address));
 
   // Step 1 isn't complete (e.g. a refresh after the session ended): go back to it.
   useEffect(() => {
@@ -116,9 +118,9 @@ export function ReviewStep({
     setError(null);
     try {
       const order = await storeApi.createOrder({
-        fulfillmentType: checkout.fulfillment,
+        fulfillmentType: delivery ? "delivery" : "pickup",
         branchId: delivery ? undefined : checkout.pickupBranch?.id,
-        lines: cart.lines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
+        lines: cart.checkoutLines.map((line) => ({ variantId: line.variantId, quantity: line.quantity })),
         // Only send a code the server accepted, so the order matches the total on screen.
         couponCode: quote?.coupon?.code,
         paymentMethod: chosen,
@@ -233,7 +235,7 @@ export function ReviewStep({
       <OrderSummary
         quote={quote}
         loading={loading}
-        fulfillment={checkout.fulfillment}
+        fulfillment={delivery ? "delivery" : "pickup"}
         onEditCart={cart.open}
         action={
           <>

@@ -4,6 +4,7 @@ What this first build covers and what's left, in a sensible order.
 
 ## Done
 
+- Shop cart split by seller: products carry their `seller`; the cart, cart drawer and checkout summary group items by shop with each shop's delivery fee; a mixed cart is checked out as store items first, then marketplace items (the API does not take both in one order). Marketplace checkout is delivery-only and takes no coupons.
 - Rebrand to Base Point: black and gold tokens, code-drawn logo, favicons and app icons, all visible names, emails, SMS texts and the BASE10 coupon. Left on purpose: internal `sidi` names (see `docs/DEPLOYMENT.md`).
 - Design system from the Figma file: tokens, buttons, badges, chips, fields (text, phone +234, select, checkbox), option cards, quantity stepper, product card (regular, on offer, sold by weight, out of stock), skeletons.
 - Storefront: Home (greeting, order-on-the-way banner, promo tiles, Buy again, Deals, Popular), aisle pages (Deals, categories, Popular, search) with chips, price and stock filters, sort and infinite scroll, cart panel with promo codes, saved items, all-categories, order tracking.

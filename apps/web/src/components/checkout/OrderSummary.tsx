@@ -33,7 +33,10 @@ export function OrderSummary({
   const subtotal = quote?.subtotal ?? cart.totals.subtotal;
   const discount = quote ? quote.discount : cart.totals.discount;
   const coupon = quote ? quote.coupon : cart.coupon;
-  const hasWeighed = cart.lines.some((line) => line.soldByWeight);
+  const hasWeighed = cart.checkoutLines.some((line) => line.soldByWeight);
+  const marketplace = cart.checkoutKind === "marketplace";
+  // What is being paid for now, split by seller (a mixed cart is paid for in two goes).
+  const groups = cart.groups.filter((group) => group.kind === cart.checkoutKind);
 
   return (
     <aside
@@ -50,30 +53,49 @@ export function OrderSummary({
         </button>
       </div>
 
-      <ul className={styles.lines}>
-        {cart.lines.map((line) => {
-          const priced = quote?.lines.find((item) => item.variantId === line.variantId);
-          const lineTotal = priced?.lineTotal ?? line.unitPrice * line.quantity;
-          const outOfStock = unavailable.has(line.variantId);
-          return (
-            <li key={line.variantId} className={styles.line}>
-              {line.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element -- catalog images come from the API host
-                <img className={styles.linePhoto} src={line.imageUrl} alt="" />
-              ) : (
-                <span className={styles.linePhoto} aria-hidden />
-              )}
-              <span className={styles.lineText}>
-                <span className={styles.lineName}>{line.name}</span>
-                <span className={cx(styles.lineQty, outOfStock && styles.lineUnavailable)}>
-                  {outOfStock ? "Not enough in stock: remove or reduce" : `Qty ${line.quantity}`}
+      {groups.map((group) => {
+        const shop = group.seller ? quote?.shops?.find((item) => item.vendorId === group.seller!.id) : undefined;
+        return (
+          <section
+            key={group.key}
+            className={styles.shop}
+            aria-label={group.seller ? `Sold by ${group.seller.name}` : undefined}
+          >
+            {group.seller && (
+              <p className={styles.shopHead}>
+                <span className={styles.shopName}>Sold by {group.seller.name}</span>
+                <span className={styles.shopFee}>
+                  {shop ? `Delivery ${formatNaira(shop.deliveryFee)}` : "Delivery at checkout"}
                 </span>
-              </span>
-              <span className={styles.linePrice}>{formatNaira(lineTotal)}</span>
-            </li>
-          );
-        })}
-      </ul>
+              </p>
+            )}
+            <ul className={styles.lines}>
+              {group.lines.map((line) => {
+                const priced = quote?.lines.find((item) => item.variantId === line.variantId);
+                const lineTotal = priced?.lineTotal ?? line.unitPrice * line.quantity;
+                const outOfStock = unavailable.has(line.variantId);
+                return (
+                  <li key={line.variantId} className={styles.line}>
+                    {line.imageUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- catalog images come from the API host
+                      <img className={styles.linePhoto} src={line.imageUrl} alt="" />
+                    ) : (
+                      <span className={styles.linePhoto} aria-hidden />
+                    )}
+                    <span className={styles.lineText}>
+                      <span className={styles.lineName}>{line.name}</span>
+                      <span className={cx(styles.lineQty, outOfStock && styles.lineUnavailable)}>
+                        {outOfStock ? "Not enough in stock: remove or reduce" : `Qty ${line.quantity}`}
+                      </span>
+                    </span>
+                    <span className={styles.linePrice}>{formatNaira(lineTotal)}</span>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        );
+      })}
 
       <div className={styles.divider} />
 
@@ -110,6 +132,18 @@ export function OrderSummary({
           <>
             <span>Pickup</span>
             <strong>Free</strong>
+          </>
+        ) : marketplace ? (
+          <>
+            <span>
+              Delivery
+              {quote?.shops && quote.shops.length > 1 ? ` (${quote.shops.length} shops)` : ""}
+            </span>
+            {quote ? (
+              <strong>{formatNaira(quote.deliveryFee)}</strong>
+            ) : (
+              <strong className={styles.muted}>Calculating</strong>
+            )}
           </>
         ) : quote?.distanceKm != null ? (
           <>

@@ -358,3 +358,9 @@ section.card:not(.product) {
     line-height: 32px;
   }
 }
+
+.soldBy {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-brand);
+  font: 600 14px/20px var(--font-body);
+}
